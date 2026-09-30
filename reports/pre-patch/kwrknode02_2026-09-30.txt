@@ -1,0 +1,33 @@
+==========================================
+        LINUX PRE-PATCH REPORT
+==========================================
+
+Hostname          : kwrknode02
+IP Address        : 10.0.10.23
+Operating System  : Ubuntu 26.04
+Kernel Version    : 7.0.0-34-generic
+Architecture      : x86_64
+
+==========================================
+        SYSTEM RESOURCE DETAILS
+==========================================
+
+Root Free Space   : 3621 MB
+Boot Free Space   : 1696 MB
+Available Memory  : 598 MB
+
+==========================================
+        PATCHING INFORMATION
+==========================================
+
+Patch Date        : 2026-09-30
+Patch Time        : 05:31:44
+Reboot Required   : NO
+
+==========================================
+        VALIDATION STATUS
+==========================================
+
+Pre-Patch Status  : PASSED
+
+==========================================

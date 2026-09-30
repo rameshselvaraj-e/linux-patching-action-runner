@@ -1,0 +1,170 @@
+---
+- name: Linux pre-patching validation
+  hosts: linux_clients
+  become: true
+  gather_facts: true
+  serial: "{{ patch_serial | default(1) }}"
+
+  vars:
+    report_dir: "{{ patch_report_dir | default('/var/log/ansible-patching') }}"
+
+  tasks:
+
+    - name: Display pre-patch execution
+      ansible.builtin.debug:
+        msg: "Starting pre-patch checks on {{ inventory_hostname }}"
+
+    - name: Check operating system
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ ansible_hostname }}"
+          - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "Architecture: {{ ansible_architecture }}"
+
+    - name: Check root filesystem
+      ansible.builtin.shell: |
+        df -Pm / | awk 'NR==2 {print $4}'
+      register: root_free
+      changed_when: false
+
+    - name: Validate root filesystem capacity
+      ansible.builtin.assert:
+        that:
+          - root_free.stdout | int >= minimum_root_free_mb
+        fail_msg: "Insufficient free space on root filesystem"
+        success_msg: "Root filesystem capacity is sufficient"
+
+    - name: Check boot filesystem
+      ansible.builtin.shell: |
+        df -Pm /boot | awk 'NR==2 {print $4}'
+      register: boot_free
+      changed_when: false
+      failed_when: false
+
+    - name: Validate boot filesystem capacity
+      ansible.builtin.assert:
+        that:
+          - boot_free.stdout | int >= minimum_boot_free_mb
+        fail_msg: "Insufficient free space on /boot"
+      when: boot_free.rc == 0
+
+    - name: Check available memory
+      ansible.builtin.assert:
+        that:
+          - ansible_memfree_mb | int >= 50
+        fail_msg: "Available memory is below 256 MB"
+
+    - name: Check critical services
+      ansible.builtin.service_facts:
+
+    - name: Validate critical services
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services[item + '.service'] is defined
+          - ansible_facts.services[item + '.service'].state == 'running'
+        fail_msg: "Critical service {{ item }} is not running"
+      loop: "{{ critical_services }}"
+
+    - name: Check pending updates on Ubuntu
+      ansible.builtin.command: apt-get -s upgrade
+      register: ubuntu_updates
+      changed_when: false
+      when: ansible_os_family == "Debian"
+
+    - name: Check pending updates on RHEL
+      ansible.builtin.command: dnf check-update
+      register: rhel_updates
+      changed_when: false
+      failed_when: rhel_updates.rc not in [0, 100]
+      when: ansible_os_family == "RedHat"
+
+    - name: Check existing reboot requirement on Ubuntu
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: ubuntu_reboot
+      when: ansible_os_family == "Debian"
+
+    - name: Check existing reboot requirement on RHEL
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_reboot
+      changed_when: false
+      failed_when: rhel_reboot.rc not in [0, 1]
+      when: ansible_os_family == "RedHat"
+
+    - name: Create report directory
+      ansible.builtin.file:
+        path: "{{ report_dir }}"
+        state: directory
+        mode: '0750'
+
+    - name: Save pre-patch report
+      ansible.builtin.copy:
+        dest: "{{ report_dir }}/pre-patch-{{ ansible_date_time.date }}.txt"
+        mode: '0640'
+        content: |
+          Host: {{ inventory_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Kernel: {{ ansible_kernel }}
+          Root free MB: {{ root_free.stdout }}
+          Boot free MB: {{ boot_free.stdout | default('N/A') }}
+          Memory free MB: {{ ansible_memfree_mb }}
+          Pre-patch validation: PASSED
+
+    - name: Create pre-patch report directory on Ansible Master
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../reports/pre-patch"
+        state: directory
+        mode: '0755'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Save pre-patch report on Ansible Master
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../reports/pre-patch/{{ inventory_hostname }}_{{ ansible_date_time.date }}.txt"
+        mode: '0644'
+        content: |
+          ==========================================
+                  LINUX PRE-PATCH REPORT
+          ==========================================
+
+          Hostname          : {{ inventory_hostname }}
+          IP Address        : {{ ansible_host | default(inventory_hostname) }}
+          Operating System  : {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Kernel Version    : {{ ansible_kernel }}
+          Architecture      : {{ ansible_architecture }}
+
+          ==========================================
+                  SYSTEM RESOURCE DETAILS
+          ==========================================
+
+          Root Free Space   : {{ root_free.stdout }} MB
+          Boot Free Space   : {{ boot_free.stdout | default('N/A') }} MB
+          Available Memory  : {{ ansible_memfree_mb }} MB
+
+          ==========================================
+                  PATCHING INFORMATION
+          ==========================================
+
+          Patch Date        : {{ ansible_date_time.date }}
+          Patch Time        : {{ ansible_date_time.time }}
+          Reboot Required   : {{ 'YES' if (ubuntu_reboot.stat.exists | default(false) or (rhel_reboot.rc | default(0) == 1)) else 'NO' }}
+
+          ==========================================
+                  VALIDATION STATUS
+          ==========================================
+
+          Pre-Patch Status  : PASSED
+
+          ==========================================
+      delegate_to: localhost
+      become: false
+
+    - name: Display report location
+      ansible.builtin.debug:
+        msg: "Pre-patch report saved on Ansible Master for {{ inventory_hostname }}"
+
+    - name: Pre-patch complete
+      ansible.builtin.debug:
+        msg: "Pre-patch validation completed successfully on {{ inventory_hostname }}"

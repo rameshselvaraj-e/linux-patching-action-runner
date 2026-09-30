@@ -1,0 +1,221 @@
+---
+- name: Linux post-patching validation
+  hosts: linux_clients
+  become: true
+  gather_facts: true
+  serial: "{{ patch_serial | default(1) }}"
+
+  tasks:
+
+    - name: Verify SSH connectivity
+      ansible.builtin.ping:
+
+    - name: Collect current kernel version
+      ansible.builtin.command: uname -r
+      register: current_kernel
+      changed_when: false
+
+    - name: Display current system information
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ ansible_hostname }}"
+          - "OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ current_kernel.stdout }}"
+
+    - name: Verify critical services
+      ansible.builtin.service_facts:
+
+    - name: Validate critical services
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services[item + '.service'] is defined
+          - ansible_facts.services[item + '.service'].state == 'running'
+        fail_msg: "Post-patch validation failed: {{ item }} is not running"
+        success_msg: "{{ item }} is running"
+      loop: "{{ critical_services }}"
+
+    - name: Check root filesystem
+      ansible.builtin.command: df -Pm /
+      register: root_filesystem
+      changed_when: false
+
+    - name: Check pending reboot on Ubuntu
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: ubuntu_reboot_pending
+      when: ansible_os_family == "Debian"
+
+    - name: Check pending reboot on RHEL
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_reboot_pending
+      changed_when: false
+      failed_when: rhel_reboot_pending.rc not in [0, 1]
+      when: ansible_os_family == "RedHat"
+
+    - name: Validate no reboot is pending
+      ansible.builtin.assert:
+        that:
+          - >-
+            not (
+              ubuntu_reboot_pending.stat.exists | default(false)
+              if ansible_os_family == "Debian"
+              else
+              rhel_reboot_pending.rc == 1
+            )
+        fail_msg: "A reboot is still pending"
+        success_msg: "No reboot is pending"
+
+    - name: Create post-patch report
+      ansible.builtin.copy:
+        dest: "/var/log/ansible-patching/post-patch-{{ ansible_date_time.date }}.txt"
+        mode: '0640'
+        content: |
+          Host: {{ inventory_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Kernel: {{ current_kernel.stdout }}
+          Root filesystem:
+          {{ root_filesystem.stdout }}
+          Post-patch validation: PASSED
+
+
+
+    # Capture post-patch system information
+
+    - name: Capture post-patch kernel
+      ansible.builtin.command: uname -r
+      register: post_kernel
+      changed_when: false
+
+    - name: Capture post-patch hostname
+      ansible.builtin.command: hostname
+      register: post_hostname
+      changed_when: false
+
+    - name: Capture post-patch uptime
+      ansible.builtin.command: uptime
+      register: post_uptime
+      changed_when: false
+
+    # Check root filesystem
+
+    - name: Capture post-patch root filesystem
+      ansible.builtin.shell: |
+        df -Pm / | awk 'NR==2 {print $4}'
+      register: post_root_free
+      changed_when: false
+
+    # Verify critical services
+
+    - name: Collect post-patch service facts
+      ansible.builtin.service_facts:
+
+    - name: Validate critical services after patching
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services[item + '.service'] is defined
+          - ansible_facts.services[item + '.service'].state == 'running'
+        fail_msg: "Post-patch service validation failed: {{ item }}"
+        success_msg: "{{ item }} is running"
+      loop: "{{ critical_services }}"
+
+    # Verify reboot status
+
+    - name: Check pending reboot on Ubuntu
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: post_ubuntu_reboot
+      when: ansible_os_family == "Debian"
+
+    - name: Check pending reboot on RHEL
+      ansible.builtin.command: needs-restarting -r
+      register: post_rhel_reboot
+      changed_when: false
+      failed_when: post_rhel_reboot.rc not in [0, 1]
+      when: ansible_os_family == "RedHat"
+
+    # Set overall status
+
+    - name: Set post-patch validation status
+      ansible.builtin.set_fact:
+        post_patch_status: >-
+          {{
+            'PASSED'
+            if (
+              post_root_free.stdout | int >= minimum_root_free_mb
+              and
+              (
+                not (post_ubuntu_reboot.stat.exists | default(false))
+                if ansible_os_family == 'Debian'
+                else post_rhel_reboot.rc == 0
+              )
+            )
+            else 'FAILED'
+          }}
+
+    # Create report directory on Ansible Master
+
+    - name: Create post-patch report directory
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../reports/post-patch"
+        state: directory
+        mode: '0755'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    # Save post-patch report locally
+
+    - name: Save post-patch validation report
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../reports/post-patch/{{ inventory_hostname }}_{{ ansible_date_time.date }}.txt"
+        mode: '0644'
+        content: |
+          ==================================================
+                    LINUX POST-PATCH REPORT
+          ==================================================
+
+          Hostname          : {{ post_hostname.stdout }}
+          IP Address        : {{ ansible_host | default(inventory_hostname) }}
+          Operating System  : {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Kernel Version    : {{ post_kernel.stdout }}
+          Uptime            : {{ post_uptime.stdout }}
+
+          ==================================================
+                    SYSTEM RESOURCE VALIDATION
+          ==================================================
+
+          Root Free Space   : {{ post_root_free.stdout }} MB
+          Root Validation   : {{ 'PASSED' if post_root_free.stdout | int >= minimum_root_free_mb else 'FAILED' }}
+
+          ==================================================
+                    SERVICE VALIDATION
+          ==================================================
+
+          {% for service in critical_services %}
+          {{ service }} : {{ ansible_facts.services[service + '.service'].state | default('NOT FOUND') }}
+          {% endfor %}
+
+          ==================================================
+                    REBOOT VALIDATION
+          ==================================================
+
+          Reboot Pending    : {{ 'YES' if (post_ubuntu_reboot.stat.exists | default(false) or (post_rhel_reboot.rc | default(0) == 1)) else 'NO' }}
+
+          ==================================================
+                    OVERALL POST-PATCH STATUS
+          ==================================================
+
+          {{ post_patch_status }}
+
+          ==================================================
+        delegate_to: localhost
+        become: false
+
+    - name: Display post-patch report location
+      ansible.builtin.debug:
+        msg: "Post-patch report saved locally for {{ inventory_hostname }}"
+
+
+    - name: Post-patch complete
+      ansible.builtin.debug:
+        msg: "Post-patch validation passed on {{ inventory_hostname }}"

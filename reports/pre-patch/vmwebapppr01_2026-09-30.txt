@@ -1,0 +1,33 @@
+==========================================
+        LINUX PRE-PATCH REPORT
+==========================================
+
+Hostname          : vmwebapppr01
+IP Address        : 10.0.10.20
+Operating System  : Ubuntu 26.04
+Kernel Version    : 7.0.0-34-generic
+Architecture      : x86_64
+
+==========================================
+        SYSTEM RESOURCE DETAILS
+==========================================
+
+Root Free Space   : 4239 MB
+Boot Free Space   : 1612 MB
+Available Memory  : 155 MB
+
+==========================================
+        PATCHING INFORMATION
+==========================================
+
+Patch Date        : 2026-09-30
+Patch Time        : 05:31:23
+Reboot Required   : NO
+
+==========================================
+        VALIDATION STATUS
+==========================================
+
+Pre-Patch Status  : PASSED
+
+==========================================

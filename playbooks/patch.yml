@@ -1,0 +1,108 @@
+---
+- name: Linux operating system patching
+  hosts: linux_clients
+  become: true
+  gather_facts: true
+  serial: "{{ patch_serial | default(1) }}"
+
+  tasks:
+
+    - name: Display patching start
+      ansible.builtin.debug:
+        msg: "Starting patching on {{ inventory_hostname }}"
+
+    - name: Update Ubuntu package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+
+    - name: Apply Ubuntu updates
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: true
+        autoremove: true
+        autoclean: true
+        dpkg_options: "force-confdef,force-confold"
+        exclude: "{{ patch_exclude_packages | default([]) }}"
+      register: ubuntu_patch
+      when: ansible_os_family == "Debian"
+
+    - name: Update RHEL package cache
+      ansible.builtin.dnf:
+        update_cache: true
+      when: ansible_os_family == "RedHat"
+
+    - name: Apply RHEL updates
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        exclude: "{{ patch_exclude_packages | default([]) }}"
+      register: rhel_patch
+      when: ansible_os_family == "RedHat"
+
+    - name: Display package update result
+      ansible.builtin.debug:
+        msg: "Package update tasks completed on {{ inventory_hostname }}"
+
+    - name: Check Ubuntu reboot requirement
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: ubuntu_reboot_required
+      when: ansible_os_family == "Debian"
+
+    - name: Check RHEL reboot requirement
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_reboot_required
+      changed_when: false
+      failed_when: rhel_reboot_required.rc not in [0, 1]
+      when: ansible_os_family == "RedHat"
+
+    - name: Set reboot requirement
+      ansible.builtin.set_fact:
+        reboot_required: >-
+          {{
+            (ubuntu_reboot_required.stat.exists | default(false))
+            if ansible_os_family == "Debian"
+            else
+            (rhel_reboot_required.rc == 1)
+          }}
+
+    - name: Reboot server when required
+      ansible.builtin.reboot:
+        reboot_timeout: "{{ patch_reboot_timeout | default(900) }}"
+        connect_timeout: 10
+        post_reboot_delay: 30
+        test_command: whoami
+      when:
+        - reboot_required | bool
+        - patch_reboot_enabled | bool
+
+    - name: Display reboot status
+      ansible.builtin.debug:
+        msg: >-
+          {{
+            'Reboot completed'
+            if reboot_required | bool
+            else 'Reboot not required'
+          }}
+
+    - name: Capture post-patch kernel
+      ansible.builtin.command: uname -r
+      register: post_patch_kernel
+      changed_when: false
+
+    - name: Save patch execution report
+      ansible.builtin.copy:
+        dest: "/var/log/ansible-patching/patch-{{ ansible_date_time.date }}.txt"
+        mode: '0640'
+        content: |
+          Host: {{ inventory_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Kernel after patch: {{ post_patch_kernel.stdout }}
+          Reboot required: {{ reboot_required | bool }}
+          Patching status: COMPLETED
+
+    - name: Patching complete
+      ansible.builtin.debug:
+        msg: "Patching completed successfully on {{ inventory_hostname }}"
