@@ -1,0 +1,633 @@
+2026-12-18 06:09:35,335 p=3528 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:09:35,340 p=3528 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:10:05,550 p=3528 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out
+
+
+2026-12-18 06:10:05,551 p=3528 u=itadmin n=ansible INFO| fatal: [ubuntu-web-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out", "unreachable": true}
+2026-12-18 06:10:05,551 p=3528 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:10:05,551 p=3528 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:10:05,551 p=3528 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:10:05,551 p=3528 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 30 seconds
+
+2026-12-18 06:10:22,360 p=3543 u=itadmin n=ansible INFO| playbook: playbooks/01_prepatch.yml
+2026-12-18 06:10:30,318 p=3555 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:10:30,324 p=3555 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:11:00,552 p=3555 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.20 port 22: Connection timed out
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: connect to host 10.1.10.20 port 22: Connection timed out
+
+
+2026-12-18 06:11:00,553 p=3555 u=itadmin n=ansible INFO| fatal: [ubuntu-db-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.20 port 22: Connection timed out", "unreachable": true}
+2026-12-18 06:11:00,554 p=3555 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.2.12 port 22: Connection timed out
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: connect to host 10.1.2.12 port 22: Connection timed out
+
+
+2026-12-18 06:11:00,554 p=3555 u=itadmin n=ansible INFO| fatal: [rhel-app-02]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.2.12 port 22: Connection timed out", "unreachable": true}
+2026-12-18 06:11:00,556 p=3555 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out
+
+
+2026-12-18 06:11:00,556 p=3555 u=itadmin n=ansible INFO| fatal: [ubuntu-web-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out", "unreachable": true}
+2026-12-18 06:11:00,556 p=3555 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.2.11 port 22: Connection timed out
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: connect to host 10.1.2.11 port 22: Connection timed out
+
+
+2026-12-18 06:11:00,556 p=3555 u=itadmin n=ansible INFO| fatal: [rhel-app-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.2.11 port 22: Connection timed out", "unreachable": true}
+2026-12-18 06:11:00,556 p=3555 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:11:00,557 p=3555 u=itadmin n=ansible INFO| rhel-app-01                : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:11:00,557 p=3555 u=itadmin n=ansible INFO| rhel-app-02                : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:11:00,557 p=3555 u=itadmin n=ansible INFO| ubuntu-db-01               : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:11:00,557 p=3555 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:11:00,557 p=3555 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:11:00,557 p=3555 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 30 seconds
+
+2026-12-18 06:11:41,941 p=3576 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:11:41,948 p=3576 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:12:12,136 p=3576 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out
+
+
+2026-12-18 06:12:12,137 p=3576 u=itadmin n=ansible INFO| fatal: [ubuntu-web-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: connect to host 10.1.10.11 port 22: Connection timed out", "unreachable": true}
+2026-12-18 06:12:12,137 p=3576 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:12:12,137 p=3576 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:12:12,137 p=3576 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:12:12,137 p=3576 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 30 seconds
+
+2026-12-18 06:13:13,355 p=3606 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:13:13,364 p=3606 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:13:13,618 p=3606 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ansible@10.0.10.11: Permission denied (publickey,password).
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ansible@10.0.10.11: Permission denied (publickey,password).
+
+
+2026-12-18 06:13:13,619 p=3606 u=itadmin n=ansible INFO| fatal: [ubuntu-web-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ansible@10.0.10.11: Permission denied (publickey,password).", "unreachable": true}
+2026-12-18 06:13:13,619 p=3606 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:13:13,619 p=3606 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:13:13,619 p=3606 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:13:13,619 p=3606 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 0 seconds
+
+2026-12-18 06:17:30,534 p=3687 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:17:30,539 p=3687 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:17:31,601 p=3687 u=itadmin n=ansible WARNING| [WARNING]: Host 'ubuntu-web-01' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+
+2026-12-18 06:17:31,601 p=3687 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:17:31,604 p=3687 u=itadmin n=ansible INFO| TASK [Ensure patch log directory exists] *********************************************************************************************************************************************************************
+2026-12-18 06:17:31,934 p=3687 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:17:31,937 p=3687 u=itadmin n=ansible INFO| TASK [Assert enough free space on / and /var] ****************************************************************************************************************************************************************
+2026-12-18 06:17:31,957 p=3687 u=itadmin n=ansible WARNING| [WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+
+2026-12-18 06:17:31,957 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:18:13
+
+16         that: item.size_available > (min_free_gb | int) * 1024 * 1024 * 1024
+17         fail_msg: "{{ item.mount }} has less than {{ min_free_gb }} GB free"
+18       loop: "{{ ansible_mounts | selectattr('mount', 'in', ['/', '/var']) | list }}"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:17:31,967 p=3687 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item={'mount': '/', 'device': '/dev/mapper/ubuntuos-lv--root', 'fstype': 'ext4', 'options': 'rw,relatime,emergency_ro', 'dump': 0, 'passno': 0, 'size_total': 10464022528, 'size_available': 5549924352, 'block_size': 4096, 'block_total': 2554693, 'block_available': 1354962, 'block_used': 1199731, 'inode_total': 655360, 'inode_available': 440273, 'inode_used': 215087, 'uuid': 'bfbcd52c-4ce8-4ab0-b9f4-c60bdf78d5d1'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 1354962,
+        "block_size": 4096,
+        "block_total": 2554693,
+        "block_used": 1199731,
+        "device": "/dev/mapper/ubuntuos-lv--root",
+        "dump": 0,
+        "fstype": "ext4",
+        "inode_available": 440273,
+        "inode_total": 655360,
+        "inode_used": 215087,
+        "mount": "/",
+        "options": "rw,relatime,emergency_ro",
+        "passno": 0,
+        "size_available": 5549924352,
+        "size_total": 10464022528,
+        "uuid": "bfbcd52c-4ce8-4ab0-b9f4-c60bdf78d5d1"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:17:31,973 p=3687 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item={'mount': '/var', 'device': '/dev/mapper/ubuntuos-lv--var', 'fstype': 'xfs', 'options': 'rw,relatime,inode64,logbufs=8,logbsize=32k,noquota', 'dump': 0, 'passno': 0, 'size_total': 5301600256, 'size_available': 3916279808, 'block_size': 4096, 'block_total': 1294336, 'block_available': 956123, 'block_used': 338213, 'inode_total': 2621440, 'inode_available': 2612492, 'inode_used': 8948, 'uuid': 'c5691027-dc25-4a7e-9b61-75f01265c5a1'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 956123,
+        "block_size": 4096,
+        "block_total": 1294336,
+        "block_used": 338213,
+        "device": "/dev/mapper/ubuntuos-lv--var",
+        "dump": 0,
+        "fstype": "xfs",
+        "inode_available": 2612492,
+        "inode_total": 2621440,
+        "inode_used": 8948,
+        "mount": "/var",
+        "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+        "passno": 0,
+        "size_available": 3916279808,
+        "size_total": 5301600256,
+        "uuid": "c5691027-dc25-4a7e-9b61-75f01265c5a1"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:17:31,978 p=3687 u=itadmin n=ansible INFO| TASK [Check for failed systemd units (warning only)] *********************************************************************************************************************************************************
+2026-12-18 06:17:32,306 p=3687 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:17:32,313 p=3687 u=itadmin n=ansible INFO| TASK [Show failed units] *************************************************************************************************************************************************************************************
+2026-12-18 06:17:32,330 p=3687 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:17:32,333 p=3687 u=itadmin n=ansible INFO| TASK [Ubuntu - refresh package index (verifies repo access)] *************************************************************************************************************************************************
+2026-12-18 06:18:02,442 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:36:13
+
+34         update_cache: true
+35         lock_timeout: 300
+36       when: ansible_os_family == 'Debian'
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:18:02,442 p=3687 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:18:02,448 p=3687 u=itadmin n=ansible INFO| TASK [Ubuntu - list pending updates] *************************************************************************************************************************************************************************
+2026-12-18 06:18:04,077 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:42:13
+
+40       register: pending_deb
+41       changed_when: false
+42       when: ansible_os_family == 'Debian'
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:18:04,077 p=3687 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:18:04,080 p=3687 u=itadmin n=ansible INFO| TASK [RHEL - verify subscription status] *********************************************************************************************************************************************************************
+2026-12-18 06:18:04,089 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:50:13
+
+48       changed_when: false
+49       failed_when: sub_status.rc != 0
+50       when: ansible_os_family == 'RedHat'
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:18:04,090 p=3687 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:18:04,094 p=3687 u=itadmin n=ansible INFO| TASK [RHEL - ensure dnf-utils (needs-restarting) is installed] ***********************************************************************************************************************************************
+2026-12-18 06:18:04,104 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:56:13
+
+54         name: dnf-utils
+55         state: present
+56       when: ansible_os_family == 'RedHat'
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:18:04,104 p=3687 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:18:04,108 p=3687 u=itadmin n=ansible INFO| TASK [RHEL - list pending updates] ***************************************************************************************************************************************************************************
+2026-12-18 06:18:04,119 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:62:13
+
+60       register: pending_rhel
+61       changed_when: false
+62       when: ansible_os_family == 'RedHat'
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:18:04,119 p=3687 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:18:04,122 p=3687 u=itadmin n=ansible INFO| TASK [Run custom pre-patch commands (drain, maintenance mode, etc.)] *****************************************************************************************************************************************
+2026-12-18 06:18:04,138 p=3687 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:18:04,142 p=3687 u=itadmin n=ansible INFO| TASK [Capture pre-patch state on the host] *******************************************************************************************************************************************************************
+2026-12-18 06:18:04,876 p=3687 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/01_prepatch.yml:78:15
+
+76         state:
+77           host: "{{ inventory_hostname }}"
+78           os: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
+                 ^ column 15
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-18 06:18:04,876 p=3687 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:18:04,881 p=3687 u=itadmin n=ansible INFO| TASK [Fetch pre-patch report to controller] ******************************************************************************************************************************************************************
+2026-12-18 06:18:05,198 p=3687 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:18:05,199 p=3687 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:18:05,199 p=3687 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=8    changed=3    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+2026-12-18 06:18:05,200 p=3687 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:18:05,200 p=3687 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 34 seconds
+
+2026-12-18 06:23:48,973 p=3842 u=itadmin n=ansible ERROR| [ERROR]: Empty playbook, nothing to do: /data/linux-patching-action-runner/playbooks/01_prepatch.yml
+
+2026-12-18 06:26:24,609 p=3987 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:26:24,615 p=3987 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:26:26,410 p=3987 u=itadmin n=ansible WARNING| [WARNING]: Host 'ubuntu-web-01' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+
+2026-12-18 06:26:26,410 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:26:26,413 p=3987 u=itadmin n=ansible INFO| TASK [Ensure patch log directory exists] *********************************************************************************************************************************************************************
+2026-12-18 06:26:26,743 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:26:26,747 p=3987 u=itadmin n=ansible INFO| TASK [Assert enough free space on / and /var] ****************************************************************************************************************************************************************
+2026-12-18 06:26:26,777 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item={'mount': '/', 'device': '/dev/mapper/ubuntuos-lv--root', 'fstype': 'ext4', 'options': 'rw,relatime,emergency_ro', 'dump': 0, 'passno': 0, 'size_total': 10464022528, 'size_available': 5549924352, 'block_size': 4096, 'block_total': 2554693, 'block_available': 1354962, 'block_used': 1199731, 'inode_total': 655360, 'inode_available': 440273, 'inode_used': 215087, 'uuid': 'bfbcd52c-4ce8-4ab0-b9f4-c60bdf78d5d1'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 1354962,
+        "block_size": 4096,
+        "block_total": 2554693,
+        "block_used": 1199731,
+        "device": "/dev/mapper/ubuntuos-lv--root",
+        "dump": 0,
+        "fstype": "ext4",
+        "inode_available": 440273,
+        "inode_total": 655360,
+        "inode_used": 215087,
+        "mount": "/",
+        "options": "rw,relatime,emergency_ro",
+        "passno": 0,
+        "size_available": 5549924352,
+        "size_total": 10464022528,
+        "uuid": "bfbcd52c-4ce8-4ab0-b9f4-c60bdf78d5d1"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:26:26,783 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item={'mount': '/var', 'device': '/dev/mapper/ubuntuos-lv--var', 'fstype': 'xfs', 'options': 'rw,relatime,inode64,logbufs=8,logbsize=32k,noquota', 'dump': 0, 'passno': 0, 'size_total': 5301600256, 'size_available': 3907751936, 'block_size': 4096, 'block_total': 1294336, 'block_available': 954041, 'block_used': 340295, 'inode_total': 2621440, 'inode_available': 2612491, 'inode_used': 8949, 'uuid': 'c5691027-dc25-4a7e-9b61-75f01265c5a1'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 954041,
+        "block_size": 4096,
+        "block_total": 1294336,
+        "block_used": 340295,
+        "device": "/dev/mapper/ubuntuos-lv--var",
+        "dump": 0,
+        "fstype": "xfs",
+        "inode_available": 2612491,
+        "inode_total": 2621440,
+        "inode_used": 8949,
+        "mount": "/var",
+        "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+        "passno": 0,
+        "size_available": 3907751936,
+        "size_total": 5301600256,
+        "uuid": "c5691027-dc25-4a7e-9b61-75f01265c5a1"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:26:26,787 p=3987 u=itadmin n=ansible INFO| TASK [Check for failed systemd units (warning only)] *********************************************************************************************************************************************************
+2026-12-18 06:26:27,117 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:26:27,121 p=3987 u=itadmin n=ansible INFO| TASK [Show failed units] *************************************************************************************************************************************************************************************
+2026-12-18 06:26:27,139 p=3987 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:26:27,142 p=3987 u=itadmin n=ansible INFO| TASK [Ubuntu - refresh package index (verifies repo access)] *************************************************************************************************************************************************
+2026-12-18 06:26:30,122 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:26:30,125 p=3987 u=itadmin n=ansible INFO| TASK [Ubuntu - list pending updates] *************************************************************************************************************************************************************************
+2026-12-18 06:26:30,601 p=3987 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:26:30,604 p=3987 u=itadmin n=ansible INFO| TASK [RHEL - verify subscription status] *********************************************************************************************************************************************************************
+2026-12-18 06:26:30,612 p=3987 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:26:30,615 p=3987 u=itadmin n=ansible INFO| TASK [RHEL - ensure dnf-utils (needs-restarting) is installed] ***********************************************************************************************************************************************
+2026-12-18 06:26:30,623 p=3987 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:26:30,626 p=3987 u=itadmin n=ansible INFO| TASK [RHEL - list pending updates] ***************************************************************************************************************************************************************************
+2026-12-18 06:26:30,634 p=3987 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:26:30,637 p=3987 u=itadmin n=ansible INFO| TASK [Run custom pre-patch commands (drain, maintenance mode, etc.)] *****************************************************************************************************************************************
+2026-12-18 06:26:30,651 p=3987 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:26:30,654 p=3987 u=itadmin n=ansible INFO| TASK [Capture pre-patch state on the host] *******************************************************************************************************************************************************************
+2026-12-18 06:26:31,392 p=3987 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:26:31,395 p=3987 u=itadmin n=ansible INFO| TASK [Fetch pre-patch report to controller] ******************************************************************************************************************************************************************
+2026-12-18 06:26:31,696 p=3987 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:26:31,697 p=3987 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:26:31,697 p=3987 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=8    changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+2026-12-18 06:26:31,698 p=3987 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:26:31,698 p=3987 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 7 seconds
+
+2026-12-18 06:43:49,785 p=4047 u=itadmin n=ansible INFO| PLAY [Pre-patch checks and state capture] ********************************************************************************************************************************************************************
+2026-12-18 06:43:49,791 p=4047 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:43:49,999 p=4047 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-02: Temporary failure in name resolution
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-02: Temporary failure in name resolution
+
+
+2026-12-18 06:43:49,999 p=4047 u=itadmin n=ansible INFO| fatal: [rhel-app-02]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-02: Temporary failure in name resolution", "unreachable": true}
+2026-12-18 06:43:50,004 p=4047 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-01: Temporary failure in name resolution
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-01: Temporary failure in name resolution
+
+
+2026-12-18 06:43:50,005 p=4047 u=itadmin n=ansible INFO| fatal: [rhel-app-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-01: Temporary failure in name resolution", "unreachable": true}
+2026-12-18 06:43:50,957 p=4047 u=itadmin n=ansible WARNING| [WARNING]: Host 'ubuntu-web-01' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+
+2026-12-18 06:43:50,957 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:43:54,223 p=4047 u=itadmin n=ansible WARNING| [WARNING]: Host 'ubuntu-db-01' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+
+2026-12-18 06:43:54,223 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:43:54,227 p=4047 u=itadmin n=ansible INFO| TASK [Ensure patch log directory exists] *********************************************************************************************************************************************************************
+2026-12-18 06:43:54,570 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:43:54,828 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-db-01]
+2026-12-18 06:43:54,832 p=4047 u=itadmin n=ansible INFO| TASK [Assert enough free space on / and /var] ****************************************************************************************************************************************************************
+2026-12-18 06:43:54,862 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item={'mount': '/', 'device': '/dev/mapper/ubuntuos-lv--root', 'fstype': 'ext4', 'options': 'rw,relatime,emergency_ro', 'dump': 0, 'passno': 0, 'size_total': 10464022528, 'size_available': 5549924352, 'block_size': 4096, 'block_total': 2554693, 'block_available': 1354962, 'block_used': 1199731, 'inode_total': 655360, 'inode_available': 440273, 'inode_used': 215087, 'uuid': 'bfbcd52c-4ce8-4ab0-b9f4-c60bdf78d5d1'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 1354962,
+        "block_size": 4096,
+        "block_total": 2554693,
+        "block_used": 1199731,
+        "device": "/dev/mapper/ubuntuos-lv--root",
+        "dump": 0,
+        "fstype": "ext4",
+        "inode_available": 440273,
+        "inode_total": 655360,
+        "inode_used": 215087,
+        "mount": "/",
+        "options": "rw,relatime,emergency_ro",
+        "passno": 0,
+        "size_available": 5549924352,
+        "size_total": 10464022528,
+        "uuid": "bfbcd52c-4ce8-4ab0-b9f4-c60bdf78d5d1"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:43:54,867 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item={'mount': '/var', 'device': '/dev/mapper/ubuntuos-lv--var', 'fstype': 'xfs', 'options': 'rw,relatime,inode64,logbufs=8,logbsize=32k,noquota', 'dump': 0, 'passno': 0, 'size_total': 5301600256, 'size_available': 3907756032, 'block_size': 4096, 'block_total': 1294336, 'block_available': 954042, 'block_used': 340294, 'inode_total': 2621440, 'inode_available': 2612493, 'inode_used': 8947, 'uuid': 'c5691027-dc25-4a7e-9b61-75f01265c5a1'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 954042,
+        "block_size": 4096,
+        "block_total": 1294336,
+        "block_used": 340294,
+        "device": "/dev/mapper/ubuntuos-lv--var",
+        "dump": 0,
+        "fstype": "xfs",
+        "inode_available": 2612493,
+        "inode_total": 2621440,
+        "inode_used": 8947,
+        "mount": "/var",
+        "options": "rw,relatime,inode64,logbufs=8,logbsize=32k,noquota",
+        "passno": 0,
+        "size_available": 3907756032,
+        "size_total": 5301600256,
+        "uuid": "c5691027-dc25-4a7e-9b61-75f01265c5a1"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:43:54,871 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-db-01] => (item={'mount': '/', 'device': '/dev/mapper/ubuntuvg0-lv--root', 'fstype': 'ext4', 'options': 'rw,relatime', 'dump': 0, 'passno': 0, 'size_total': 10464022528, 'size_available': 4357455872, 'block_size': 4096, 'block_total': 2554693, 'block_available': 1063832, 'block_used': 1490861, 'inode_total': 655360, 'inode_available': 526466, 'inode_used': 128894, 'uuid': '6244517d-8f9a-435c-9a30-caee4f294b4f'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 1063832,
+        "block_size": 4096,
+        "block_total": 2554693,
+        "block_used": 1490861,
+        "device": "/dev/mapper/ubuntuvg0-lv--root",
+        "dump": 0,
+        "fstype": "ext4",
+        "inode_available": 526466,
+        "inode_total": 655360,
+        "inode_used": 128894,
+        "mount": "/",
+        "options": "rw,relatime",
+        "passno": 0,
+        "size_available": 4357455872,
+        "size_total": 10464022528,
+        "uuid": "6244517d-8f9a-435c-9a30-caee4f294b4f"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:43:54,878 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-db-01] => (item={'mount': '/var', 'device': '/dev/mapper/ubuntuvg0-lv--var', 'fstype': 'ext4', 'options': 'rw,relatime', 'dump': 0, 'passno': 0, 'size_total': 5196382208, 'size_available': 3150852096, 'block_size': 4096, 'block_total': 1268648, 'block_available': 769251, 'block_used': 499397, 'inode_total': 327680, 'inode_available': 323302, 'inode_used': 4378, 'uuid': '4926d124-a14e-4281-9f43-b6ce329bd9f4'}) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": {
+        "block_available": 769251,
+        "block_size": 4096,
+        "block_total": 1268648,
+        "block_used": 499397,
+        "device": "/dev/mapper/ubuntuvg0-lv--var",
+        "dump": 0,
+        "fstype": "ext4",
+        "inode_available": 323302,
+        "inode_total": 327680,
+        "inode_used": 4378,
+        "mount": "/var",
+        "options": "rw,relatime",
+        "passno": 0,
+        "size_available": 3150852096,
+        "size_total": 5196382208,
+        "uuid": "4926d124-a14e-4281-9f43-b6ce329bd9f4"
+    },
+    "msg": "All assertions passed"
+}
+2026-12-18 06:43:54,881 p=4047 u=itadmin n=ansible INFO| TASK [Check for failed systemd units (warning only)] *********************************************************************************************************************************************************
+2026-12-18 06:43:55,239 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:43:55,269 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:43:55,273 p=4047 u=itadmin n=ansible INFO| TASK [Show failed units] *************************************************************************************************************************************************************************************
+2026-12-18 06:43:55,291 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:43:55,303 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-db-01] => {
+    "failed_units.stdout_lines": [
+        "server-inv.service loaded failed failed Server Inventory Management"
+    ]
+}
+2026-12-18 06:43:55,305 p=4047 u=itadmin n=ansible INFO| TASK [Ubuntu - refresh package index (verifies repo access)] *************************************************************************************************************************************************
+2026-12-18 06:43:56,850 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:20,793 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-db-01]
+2026-12-18 06:44:20,796 p=4047 u=itadmin n=ansible INFO| TASK [Ubuntu - list pending updates] *************************************************************************************************************************************************************************
+2026-12-18 06:44:21,306 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:23,500 p=4047 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:44:23,503 p=4047 u=itadmin n=ansible INFO| TASK [RHEL - verify subscription status] *********************************************************************************************************************************************************************
+2026-12-18 06:44:23,514 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:44:23,517 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-db-01]
+2026-12-18 06:44:23,521 p=4047 u=itadmin n=ansible INFO| TASK [RHEL - ensure dnf-utils (needs-restarting) is installed] ***********************************************************************************************************************************************
+2026-12-18 06:44:23,534 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:44:23,537 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-db-01]
+2026-12-18 06:44:23,541 p=4047 u=itadmin n=ansible INFO| TASK [RHEL - list pending updates] ***************************************************************************************************************************************************************************
+2026-12-18 06:44:23,551 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:44:23,556 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-db-01]
+2026-12-18 06:44:23,559 p=4047 u=itadmin n=ansible INFO| TASK [Run custom pre-patch commands (drain, maintenance mode, etc.)] *****************************************************************************************************************************************
+2026-12-18 06:44:23,576 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:44:23,584 p=4047 u=itadmin n=ansible INFO| skipping: [ubuntu-db-01]
+2026-12-18 06:44:23,588 p=4047 u=itadmin n=ansible INFO| TASK [Capture pre-patch state on the host] *******************************************************************************************************************************************************************
+2026-12-18 06:44:24,352 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:44:24,391 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-db-01]
+2026-12-18 06:44:24,395 p=4047 u=itadmin n=ansible INFO| TASK [Fetch pre-patch report to controller] ******************************************************************************************************************************************************************
+2026-12-18 06:44:24,712 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-db-01]
+2026-12-18 06:44:24,748 p=4047 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| rhel-app-01                : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| rhel-app-02                : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| ubuntu-db-01               : ok=9    changed=4    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=8    changed=3    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:44:24,749 p=4047 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 34 seconds
+
+2026-12-18 06:44:43,461 p=4133 u=itadmin n=ansible INFO| PLAY [Post-patch verification and report] ********************************************************************************************************************************************************************
+2026-12-18 06:44:43,466 p=4133 u=itadmin n=ansible INFO| TASK [Gathering Facts] ***************************************************************************************************************************************************************************************
+2026-12-18 06:44:43,672 p=4133 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-01: Temporary failure in name resolution
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-01: Temporary failure in name resolution
+
+
+2026-12-18 06:44:43,676 p=4133 u=itadmin n=ansible INFO| fatal: [rhel-app-01]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-01: Temporary failure in name resolution", "unreachable": true}
+2026-12-18 06:44:43,677 p=4133 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-02: Temporary failure in name resolution
+
+Task failed.
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-02: Temporary failure in name resolution
+
+
+2026-12-18 06:44:43,677 p=4133 u=itadmin n=ansible INFO| fatal: [rhel-app-02]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: ssh: Could not resolve hostname rhel-app-02: Temporary failure in name resolution", "unreachable": true}
+2026-12-18 06:44:44,623 p=4133 u=itadmin n=ansible WARNING| [WARNING]: Host 'ubuntu-web-01' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+
+2026-12-18 06:44:44,623 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:45,724 p=4133 u=itadmin n=ansible WARNING| [WARNING]: Host 'ubuntu-db-01' is using the discovered Python interpreter at '/usr/bin/python3.14', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.20/reference_appendices/interpreter_discovery.html for more information.
+
+2026-12-18 06:44:45,724 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:44:45,731 p=4133 u=itadmin n=ansible INFO| TASK [Wait for the host to come back] ************************************************************************************************************************************************************************
+2026-12-18 06:44:46,225 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:46,371 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:44:46,374 p=4133 u=itadmin n=ansible INFO| TASK [Read pre-patch snapshot] *******************************************************************************************************************************************************************************
+2026-12-18 06:44:46,698 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:44:46,729 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:46,735 p=4133 u=itadmin n=ansible INFO| TASK [Initialise post-check status] **************************************************************************************************************************************************************************
+2026-12-18 06:44:46,762 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:46,766 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:44:46,770 p=4133 u=itadmin n=ansible INFO| TASK [Verify no failed systemd units] ************************************************************************************************************************************************************************
+2026-12-18 06:44:47,120 p=4133 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Action failed.
+Origin: /data/linux-patching-action-runner/playbooks/03_postpatch.yml:32:11
+
+30     - name: Run verification checks
+31       block:
+32         - name: Verify no failed systemd units
+             ^ column 11
+
+
+2026-12-18 06:44:47,121 p=4133 u=itadmin n=ansible INFO| fatal: [ubuntu-db-01]: FAILED! => {"changed": false, "cmd": ["systemctl", "--failed", "--no-legend", "--plain"], "delta": "0:00:00.007176", "end": "2026-12-18 06:44:47.079590", "failed_when_result": true, "msg": "", "rc": 0, "start": "2026-12-18 06:44:47.072414", "stderr": "", "stderr_lines": [], "stdout": "server-inv.service loaded failed failed Server Inventory Management", "stdout_lines": ["server-inv.service loaded failed failed Server Inventory Management"]}
+2026-12-18 06:44:47,138 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:47,141 p=4133 u=itadmin n=ansible INFO| TASK [Gather service facts] **********************************************************************************************************************************************************************************
+2026-12-18 06:44:52,169 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:52,174 p=4133 u=itadmin n=ansible INFO| TASK [Verify critical services are running] ******************************************************************************************************************************************************************
+2026-12-18 06:44:52,199 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01] => (item=ssh) => {
+    "ansible_loop_var": "item",
+    "changed": false,
+    "item": "ssh",
+    "msg": "All assertions passed"
+}
+2026-12-18 06:44:52,208 p=4133 u=itadmin n=ansible INFO| TASK [HTTP health check] *************************************************************************************************************************************************************************************
+2026-12-18 06:44:52,220 p=4133 u=itadmin n=ansible INFO| skipping: [ubuntu-web-01]
+2026-12-18 06:44:52,224 p=4133 u=itadmin n=ansible INFO| TASK [Ubuntu - confirm no reboot still pending] **************************************************************************************************************************************************************
+2026-12-18 06:44:52,742 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:52,746 p=4133 u=itadmin n=ansible INFO| TASK [Ubuntu - assert reboot is not still pending] ***********************************************************************************************************************************************************
+2026-12-18 06:44:52,769 p=4133 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Action failed: Reboot still pending on Ubuntu
+Origin: /data/linux-patching-action-runner/playbooks/03_postpatch.yml:65:11
+
+63           when: ansible_os_family == 'Debian'
+64
+65         - name: Ubuntu - assert reboot is not still pending
+             ^ column 11
+
+
+2026-12-18 06:44:52,770 p=4133 u=itadmin n=ansible INFO| fatal: [ubuntu-web-01]: FAILED! => {
+    "assertion": "not post_deb_reboot.stat.exists",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Reboot still pending on Ubuntu"
+}
+2026-12-18 06:44:52,774 p=4133 u=itadmin n=ansible INFO| TASK [Mark host as failed] ***********************************************************************************************************************************************************************************
+2026-12-18 06:44:52,786 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-web-01]
+2026-12-18 06:44:52,794 p=4133 u=itadmin n=ansible INFO| ok: [ubuntu-db-01]
+2026-12-18 06:44:52,798 p=4133 u=itadmin n=ansible INFO| TASK [Write post-patch report on host] ***********************************************************************************************************************************************************************
+2026-12-18 06:44:53,495 p=4133 u=itadmin n=ansible INFO| changed: [ubuntu-db-01]
+2026-12-18 06:44:53,611 p=4133 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:44:53,617 p=4133 u=itadmin n=ansible INFO| TASK [Fetch post-patch report to controller] *****************************************************************************************************************************************************************
+2026-12-18 06:44:53,846 p=4133 u=itadmin n=ansible INFO| changed: [ubuntu-db-01]
+2026-12-18 06:44:53,984 p=4133 u=itadmin n=ansible INFO| changed: [ubuntu-web-01]
+2026-12-18 06:44:53,988 p=4133 u=itadmin n=ansible INFO| TASK [Fail the run if verification did not pass] *************************************************************************************************************************************************************
+2026-12-18 06:44:54,004 p=4133 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Action failed: Post-patch verification failed on ubuntu-web-01
+Origin: /data/linux-patching-action-runner/playbooks/03_postpatch.yml:129:7
+
+127             flat: true
+128
+129     - name: Fail the run if verification did not pass
+          ^ column 7
+
+
+2026-12-18 06:44:54,004 p=4133 u=itadmin n=ansible INFO| fatal: [ubuntu-web-01]: FAILED! => {
+    "assertion": "post_status == 'ok'",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Post-patch verification failed on ubuntu-web-01"
+}
+2026-12-18 06:44:54,011 p=4133 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Action failed: Post-patch verification failed on ubuntu-db-01
+Origin: /data/linux-patching-action-runner/playbooks/03_postpatch.yml:129:7
+
+127             flat: true
+128
+129     - name: Fail the run if verification did not pass
+          ^ column 7
+
+
+2026-12-18 06:44:54,011 p=4133 u=itadmin n=ansible INFO| fatal: [ubuntu-db-01]: FAILED! => {
+    "assertion": "post_status == 'ok'",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "Post-patch verification failed on ubuntu-db-01"
+}
+2026-12-18 06:44:54,012 p=4133 u=itadmin n=ansible INFO| PLAY RECAP ***************************************************************************************************************************************************************************************************
+2026-12-18 06:44:54,012 p=4133 u=itadmin n=ansible INFO| rhel-app-01                : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:44:54,012 p=4133 u=itadmin n=ansible INFO| rhel-app-02                : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   
+2026-12-18 06:44:54,012 p=4133 u=itadmin n=ansible INFO| ubuntu-db-01               : ok=7    changed=2    unreachable=0    failed=1    skipped=0    rescued=1    ignored=0   
+2026-12-18 06:44:54,012 p=4133 u=itadmin n=ansible INFO| ubuntu-web-01              : ok=11   changed=2    unreachable=0    failed=1    skipped=1    rescued=1    ignored=0   
+2026-12-18 06:44:54,013 p=4133 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
+2026-12-18 06:44:54,013 p=4133 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 10 seconds
+

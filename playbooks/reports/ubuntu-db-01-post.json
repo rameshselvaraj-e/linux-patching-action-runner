@@ -1,0 +1,10 @@
+{
+    "error": "One or more post-patch checks failed; see the Ansible output",
+    "host": "ubuntu-db-01",
+    "kernel_after": "7.0.0-48-generic",
+    "kernel_before": "7.0.0-48-generic",
+    "os": "Ubuntu 26.04",
+    "remaining_updates": "unknown",
+    "status": "failed",
+    "timestamp": "2026-12-18T06:44:44Z"
+}
