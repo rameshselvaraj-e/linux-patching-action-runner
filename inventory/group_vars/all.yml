@@ -1,13 +1,12 @@
-
 ---
 # Patching configuration
-
-patch_reboot_enabled: true
-
+patch_batch_size: "25%"
+min_free_gb: 2
+patch_reboot: true
+app_services: []
+pre_patch_commands: []
 patch_reboot_timeout: 900
-
 patch_serial: 1
-
 patch_exclude_packages: []
 
 # Disk space thresholds in MB
@@ -17,12 +16,12 @@ minimum_boot_free_mb: 200
 
 # Report configuration
 
-patch_report_dir: /var/log/ansible-patching
+#patch_report_dir: /var/log/ansible-patching
 
 # Service validation
 
-critical_services:
-  - ssh
+#critical_services:
+#  - ssh
 
 # Set additional services based on your application
 # Example:

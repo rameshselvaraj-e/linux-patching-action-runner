@@ -1,0 +1,132 @@
+---
+- name: Post-patch verification and report
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    report_file: "/var/log/patching/post-{{ ansible_date_time.date }}.json"
+    ssh_service: "{{ 'ssh' if ansible_os_family == 'Debian' else 'sshd' }}"
+    critical_services: "{{ [ssh_service] + (app_services | default([])) }}"
+
+  tasks:
+    - name: Wait for the host to come back
+      ansible.builtin.wait_for_connection:
+        timeout: 900
+
+    - name: Read pre-patch snapshot
+      ansible.builtin.slurp:
+        src: /var/log/patching/last_pre.json
+      register: pre_raw
+      failed_when: false
+
+    - name: Initialise post-check status
+      ansible.builtin.set_fact:
+        post_status: ok
+        post_error: ""
+        pre_kernel: >-
+          {{ (pre_raw.content | b64decode | from_json).kernel
+             if pre_raw.content is defined else 'unknown' }}
+
+    - name: Run verification checks
+      block:
+        - name: Verify no failed systemd units
+          ansible.builtin.command: systemctl --failed --no-legend --plain
+          register: post_failed
+          changed_when: false
+          failed_when: post_failed.stdout | length > 0
+
+        - name: Gather service facts
+          ansible.builtin.service_facts:
+
+        - name: Verify critical services are running
+          ansible.builtin.assert:
+            that: >-
+              ansible_facts.services.get(item ~ '.service', {}).get('state') == 'running'
+            fail_msg: "Service {{ item }} is not running"
+          loop: "{{ critical_services }}"
+
+        - name: HTTP health check
+          ansible.builtin.uri:
+            url: "{{ health_check_url }}"
+            status_code: 200
+            timeout: 15
+          register: hc
+          until: hc.status == 200
+          retries: 5
+          delay: 10
+          when: health_check_url is defined
+
+        - name: Ubuntu - confirm no reboot still pending
+          ansible.builtin.stat:
+            path: /var/run/reboot-required
+          register: post_deb_reboot
+          when: ansible_os_family == 'Debian'
+
+        - name: Ubuntu - assert reboot is not still pending
+          ansible.builtin.assert:
+            that: not post_deb_reboot.stat.exists
+            fail_msg: "Reboot still pending on Ubuntu"
+          when: ansible_os_family == 'Debian' and (patch_reboot | default(true) | bool)
+
+        - name: RHEL - confirm no reboot still pending
+          ansible.builtin.command: needs-restarting -r
+          register: post_rhel_reboot
+          failed_when: false
+          changed_when: false
+          when: ansible_os_family == 'RedHat'
+
+        - name: RHEL - assert reboot is not still pending
+          ansible.builtin.assert:
+            that: post_rhel_reboot.rc == 0
+            fail_msg: "Reboot still pending on RHEL"
+          when: ansible_os_family == 'RedHat' and (patch_reboot | default(true) | bool)
+
+        - name: Count remaining updates (Ubuntu)
+          ansible.builtin.shell: apt list --upgradable 2>/dev/null | tail -n +2 | wc -l
+          register: rem_deb
+          changed_when: false
+          when: ansible_os_family == 'Debian'
+
+        - name: Count remaining updates (RHEL)
+          ansible.builtin.shell: dnf -q check-update 2>/dev/null | grep -cE '^[[:alnum:]]' || true
+          register: rem_rhel
+          changed_when: false
+          when: ansible_os_family == 'RedHat'
+
+        - name: Record remaining update count
+          ansible.builtin.set_fact:
+            remaining_updates: "{{ (rem_deb.stdout | default(0) | int) + (rem_rhel.stdout | default(0) | int) }}"
+
+      rescue:
+        - name: Mark host as failed
+          ansible.builtin.set_fact:
+            post_status: failed
+            post_error: "One or more post-patch checks failed; see the Ansible output"
+
+      always:
+        - name: Write post-patch report on host
+          ansible.builtin.copy:
+            dest: "{{ report_file }}"
+            mode: "0640"
+            content: "{{ report | to_nice_json }}"
+          vars:
+            report:
+              host: "{{ inventory_hostname }}"
+              os: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
+              status: "{{ post_status }}"
+              error: "{{ post_error }}"
+              kernel_before: "{{ pre_kernel }}"
+              kernel_after: "{{ ansible_kernel }}"
+              remaining_updates: "{{ remaining_updates | default('unknown') }}"
+              timestamp: "{{ ansible_date_time.iso8601 }}"
+
+        - name: Fetch post-patch report to controller
+          ansible.builtin.fetch:
+            src: "{{ report_file }}"
+            dest: "reports/{{ inventory_hostname }}-post.json"
+            flat: true
+
+    - name: Fail the run if verification did not pass
+      ansible.builtin.assert:
+        that: post_status == 'ok'
+        fail_msg: "Post-patch verification failed on {{ inventory_hostname }}"
