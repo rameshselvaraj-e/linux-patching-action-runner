@@ -1,0 +1,139 @@
+name: Linux Patching
+
+on:
+  schedule:
+    - cron: "0 2 * * 0"        # Sundays 02:00 UTC, uses the input defaults below
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, prod]
+        default: staging
+      limit:
+        description: Host pattern (all, ubuntu, redhat, or a hostname)
+        type: string
+        default: all
+      security_only:
+        description: Apply security updates only
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-patching-${{ inputs.environment || 'staging' }}
+  cancel-in-progress: false      # never cancel a patch run mid-flight
+
+env:
+  ENVIRONMENT: ${{ inputs.environment || 'staging' }}
+  LIMIT: ${{ inputs.limit || 'all' }}
+  SECURITY_ONLY: ${{ inputs.security_only || false }}
+
+jobs:
+  # ------------------------------------------------------------------
+  # 1. PRE-PATCH
+  # ------------------------------------------------------------------
+  prepatch:
+    name: "1. Pre-patch (${{ inputs.environment || 'staging' }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Ansible and SSH
+        uses: ./.github/actions/setup-ansible
+        with:
+          ssh_private_key: ${{ secrets.ANSIBLE_SSH_KEY }}
+          known_hosts: ${{ secrets.ANSIBLE_KNOWN_HOSTS }}
+
+      - name: Syntax check all playbooks
+        run: |
+          for p in playbooks/*.yml; do
+            ansible-playbook -i "inventories/$ENVIRONMENT/hosts.yml" --syntax-check "$p"
+          done
+
+      - name: Run pre-patch checks
+        run: |
+          ansible-playbook -i "inventories/$ENVIRONMENT/hosts.yml" \
+            playbooks/01_prepatch.yml --limit "$LIMIT"
+
+      - name: Upload pre-patch reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepatch-reports-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # ------------------------------------------------------------------
+  # 2. PATCH (waits for approval via the -approval environment)
+  # ------------------------------------------------------------------
+  patch:
+    name: "2. Patch (${{ inputs.environment || 'staging' }})"
+    needs: prepatch
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    environment: ${{ inputs.environment || 'staging' }}-approval
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Ansible and SSH
+        uses: ./.github/actions/setup-ansible
+        with:
+          ssh_private_key: ${{ secrets.ANSIBLE_SSH_KEY }}
+          known_hosts: ${{ secrets.ANSIBLE_KNOWN_HOSTS }}
+
+      - name: Apply patches
+        run: |
+          ansible-playbook -i "inventories/$ENVIRONMENT/hosts.yml" \
+            playbooks/02_patch.yml \
+            --limit "$LIMIT" \
+            -e "patch_security_only=$SECURITY_ONLY"
+
+      - name: Upload patch logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-logs-${{ github.run_id }}
+          path: |
+            ansible.log
+            reports/
+          if-no-files-found: warn
+          retention-days: 90
+
+  # ------------------------------------------------------------------
+  # 3. POST-PATCH (runs even if patching failed, to show the damage)
+  # ------------------------------------------------------------------
+  postpatch:
+    name: "3. Post-patch (${{ inputs.environment || 'staging' }})"
+    needs: [prepatch, patch]
+    if: ${{ always() && needs.prepatch.result == 'success' && needs.patch.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Ansible and SSH
+        uses: ./.github/actions/setup-ansible
+        with:
+          ssh_private_key: ${{ secrets.ANSIBLE_SSH_KEY }}
+          known_hosts: ${{ secrets.ANSIBLE_KNOWN_HOSTS }}
+
+      - name: Run post-patch verification
+        run: |
+          ansible-playbook -i "inventories/$ENVIRONMENT/hosts.yml" \
+            playbooks/03_postpatch.yml --limit "$LIMIT"
+
+      - name: Upload post-patch reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postpatch-reports-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 90
