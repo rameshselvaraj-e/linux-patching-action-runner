@@ -1,0 +1,10 @@
+{
+    "error": "",
+    "host": "esrjenkns",
+    "kernel_after": "7.0.0-48-generic",
+    "kernel_before": "7.0.0-44-generic",
+    "os": "Ubuntu 26.04",
+    "remaining_updates": 0,
+    "status": "ok",
+    "timestamp": "2026-12-20T03:47:06Z"
+}

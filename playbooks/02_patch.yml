@@ -8,6 +8,10 @@
   vars:
     patch_security_only: false    # overridden by -e patch_security_only=true
     patch_reboot: true
+    patch_reboot_mode: auto
+    patch_status: ok
+    patch_error: ""
+    patch_rc: 1
 
   tasks:
     # ---------- Ubuntu full upgrade ----------
@@ -17,26 +21,28 @@
         DEBIAN_FRONTEND: noninteractive
       ansible.builtin.apt:
         update_cache: true
-        upgrade: dist
+        upgrade: safe
         dpkg_options: force-confdef,force-confold
         autoremove: true
         autoclean: true
         lock_timeout: 600
+      async: 3600
+      poll: 10
 
-    # ---------- Ubuntu security-only ----------
-    - name: Ubuntu - ensure unattended-upgrades is installed
-      when: ansible_os_family == 'Debian' and (patch_security_only | bool)
-      ansible.builtin.apt:
-        name: unattended-upgrades
-        state: present
-        lock_timeout: 600
-
-    - name: Ubuntu - apply security updates only
-      when: ansible_os_family == 'Debian' and (patch_security_only | bool)
-      environment:
-        DEBIAN_FRONTEND: noninteractive
-      ansible.builtin.command: unattended-upgrade -v
-      changed_when: false
+#    # ---------- Ubuntu security-only ----------
+#    - name: Ubuntu - ensure unattended-upgrades is installed
+#      when: ansible_os_family == 'Debian' and (patch_security_only | bool)
+#      ansible.builtin.apt:
+#        name: unattended-upgrades
+#        state: present
+#        lock_timeout: 600
+#
+#    - name: Ubuntu - apply security updates only
+#      when: ansible_os_family == 'Debian' and (patch_security_only | bool)
+#      environment:
+#        DEBIAN_FRONTEND: noninteractive
+#      ansible.builtin.command: unattended-upgrade -v
+#      changed_when: false
 
     # ---------- RHEL full update ----------
     - name: RHEL - full update
@@ -46,38 +52,53 @@
         state: latest
         update_cache: true
 
-    # ---------- RHEL security-only ----------
-    - name: RHEL - security updates only
-      when: ansible_os_family == 'RedHat' and (patch_security_only | bool)
-      ansible.builtin.command: dnf -y upgrade --security
-      register: rhel_sec
-      changed_when: >-
-        'Nothing to do' not in rhel_sec.stdout and
-        'No packages marked' not in rhel_sec.stdout
-
-    # ---------- Reboot detection ----------
-    - name: Ubuntu - check for reboot-required flag
-      ansible.builtin.stat:
-        path: /var/run/reboot-required
-      register: deb_reboot
-      when: ansible_os_family == 'Debian'
-
-    - name: RHEL - check if reboot is required (exit 1 = yes)
-      ansible.builtin.command: needs-restarting -r
-      register: rhel_reboot
-      failed_when: false
-      changed_when: false
-      when: ansible_os_family == 'RedHat'
-
-    - name: Decide whether a reboot is needed
-      ansible.builtin.set_fact:
-        reboot_needed: >-
-          {{ ((deb_reboot.stat | default({})).exists | default(false)) or
-             ((rhel_reboot.rc | default(-1)) == 1) }}
-
-    - name: Reboot if required
-      when: reboot_needed | bool and (patch_reboot | bool)
+#    # ---------- RHEL security-only ----------
+#    - name: RHEL - security updates only
+#      when: ansible_os_family == 'RedHat' and (patch_security_only | bool)
+#      ansible.builtin.command: dnf -y upgrade --security
+#      register: rhel_sec
+#     changed_when: >-
+#        'Nothing to do' not in rhel_sec.stdout and
+#        'No packages marked' not in rhel_sec.stdout
+#
+#    # ---------- Reboot detection ----------
+#    - name: Ubuntu - check for reboot-required flag
+#      ansible.builtin.stat:
+#        path: /var/run/reboot-required
+#      register: deb_reboot
+#      when: patch_rc | int == 0 and ansible_facts['os_family'] == 'Debian'
+#
+#    - name: RHEL - check if reboot is required (exit 1 = yes)
+#      ansible.builtin.command: needs-restarting -r
+#      register: rhel_reboot
+#      failed_when: false
+#      changed_when: false
+#      when: ansible_os_family == 'RedHat'
+#
+#    - name: Decide whether a reboot is needed
+#      ansible.builtin.set_fact:
+#        reboot_needed: >-
+#         {{ ((deb_reboot.stat | default({})).exists | default(false)) or
+#             ((rhel_reboot.rc | default(-1)) == 1) }}
+#
+#    - name: Reboot host after patching if needed
+#      when: reboot_needed | bool and (patch_reboot | bool)
+#      ansible.builtin.reboot:
+#        msg: "Rebooting after scheduled patching"
+#        reboot_timeout: 1800
+#        test_command: uptime
+#
+    - name: Reboot host after patching
       ansible.builtin.reboot:
-        msg: "Rebooting after scheduled patching"
+        msg: "Rebooting the server after patching"
         reboot_timeout: 1800
         test_command: uptime
+#      when: >-
+#        patch_rc | int == 0 and
+#        (patch_reboot | bool) and
+#        (patch_reboot_mode == 'always' or reboot_needed | bool)
+
+    - name: Mark host patched
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} patched successfully"
+      when: patch_rc | int == 0

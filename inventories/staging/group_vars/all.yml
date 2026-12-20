@@ -1,6 +1,6 @@
 ---
 # Patching configuration
-patch_batch_size: "25%"
+#patch_batch_size: "25%"
 min_free_gb: 2
 patch_reboot: true
 app_services: []
@@ -8,6 +8,7 @@ pre_patch_commands: []
 patch_reboot_timeout: 900
 patch_serial: 1
 patch_exclude_packages: []
+ansible_python_interpreter: /usr/bin/python3
 
 # Disk space thresholds in MB
 

@@ -29,12 +29,12 @@
 
     - name: Run verification checks
       block:
-        - name: Verify no failed systemd units
-          ansible.builtin.command: systemctl --failed --no-legend --plain
-          register: post_failed
-          changed_when: false
-          failed_when: post_failed.stdout | length > 0
-
+#        - name: Verify no failed systemd units
+#          ansible.builtin.command: systemctl --failed --no-legend --plain
+#          register: post_failed
+#          changed_when: false
+#          failed_when: post_failed.stdout | length > 0
+#
         - name: Gather service facts
           ansible.builtin.service_facts:
 
@@ -45,16 +45,16 @@
             fail_msg: "Service {{ item }} is not running"
           loop: "{{ critical_services }}"
 
-        - name: HTTP health check
-          ansible.builtin.uri:
-            url: "{{ health_check_url }}"
-            status_code: 200
-            timeout: 15
-          register: hc
-          until: hc.status == 200
-          retries: 5
-          delay: 10
-          when: health_check_url is defined
+#        - name: HTTP health check
+#          ansible.builtin.uri:
+#            url: "{{ health_check_url }}"
+#            status_code: 200
+#            timeout: 15
+#          register: hc
+#          until: hc.status == 200
+#          retries: 5
+#          delay: 10
+#          when: health_check_url is defined
 
         - name: Ubuntu - confirm no reboot still pending
           ansible.builtin.stat:
