@@ -1,0 +1,95 @@
+
+---
+- name: Linux post-patching validation
+  hosts: all
+  become: true
+  gather_facts: true
+  serial: "{{ patch_serial | default(2) }}"
+
+  tasks:
+
+    - name: Validate server connectivity
+      ansible.builtin.ping:
+
+    - name: Get current kernel
+      ansible.builtin.command: uname -r
+      register: post_kernel
+      changed_when: false
+
+    - name: Get root filesystem space
+      ansible.builtin.command: df -Pm /
+      register: post_disk
+      changed_when: false
+
+    - name: Extract free disk space
+      ansible.builtin.set_fact:
+        post_free_mb: "{{ post_disk.stdout_lines[-1].split()[3] | int }}"
+
+    - name: Check failed systemd services
+      ansible.builtin.command: systemctl --failed --no-legend --plain
+      register: failed_services
+      changed_when: false
+
+    - name: Check Ubuntu pending reboot
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: post_ubuntu_reboot
+      when: ansible_os_family == "Debian"
+
+    - name: Check RHEL pending reboot
+      ansible.builtin.command: needs-restarting -r
+      register: post_rhel_reboot
+      changed_when: false
+      failed_when: post_rhel_reboot.rc not in [0, 1]
+      when: ansible_os_family == "RedHat"
+
+    - name: Set final reboot status
+      ansible.builtin.set_fact:
+        pending_reboot: >-
+          {{
+            post_ubuntu_reboot.stat.exists
+            if ansible_os_family == "Debian"
+            else post_rhel_reboot.rc == 1
+          }}
+
+    - name: Validate disk space
+      ansible.builtin.assert:
+        that:
+          - post_free_mb | int >= minimum_root_free_mb | int
+        fail_msg: "Post-patching disk validation failed."
+
+    - name: Validate no pending reboot
+      ansible.builtin.assert:
+        that:
+          - not (pending_reboot | bool)
+        fail_msg: "Server still requires a reboot."
+
+    - name: Validate critical services
+      ansible.builtin.assert:
+        that:
+          - failed_services.stdout_lines | length == 0
+        fail_msg: >-
+          Failed systemd services detected:
+          {{ failed_services.stdout_lines | join(', ') }}
+
+    - name: Build postpatch report
+      ansible.builtin.set_fact:
+        postpatch_report:
+          hostname: "{{ inventory_hostname }}"
+          ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
+          os: "{{ ansible_distribution }}"
+          os_version: "{{ ansible_distribution_version }}"
+          kernel_after: "{{ post_kernel.stdout }}"
+          root_free_mb: "{{ post_free_mb }}"
+          pending_reboot: "{{ pending_reboot }}"
+          failed_services: "{{ failed_services.stdout_lines }}"
+          validation_status: "POSTCHECK_PASSED"
+
+    - name: Save postpatch report on Ansible control node
+      ansible.builtin.copy:
+        content: "{{ postpatch_report | to_nice_json }}"
+        dest: "{{ report_base_dir }}/{{ run_id }}/postpatch/{{ inventory_hostname }}.json"
+        mode: "0640"
+      delegate_to: localhost
+      become: false
+
