@@ -90,7 +90,7 @@ jobs:
       - name: Run Linux patching
         shell: bash
         run: |
-          /opt/ansible/venv/bin/ansible-playbook \
+          /usr/bin/ansible-playbook \
             playbooks/patch.yml \
             --limit "$TARGET_GROUP" \
             --extra-vars "run_id=$RUN_ID"
@@ -98,7 +98,7 @@ jobs:
       - name: Run post-patching validation
         shell: bash
         run: |
-          /opt/ansible/venv/bin/ansible-playbook \
+          /usr/bin/ansible-playbook \
             playbooks/postpatch.yml \
             --limit "$TARGET_GROUP" \
             --extra-vars "run_id=$RUN_ID"
@@ -107,9 +107,9 @@ jobs:
         if: always()
         shell: bash
         run: |
-          echo "Reports: /opt/ansible/reports/$RUN_ID"
+          echo "Reports: /data/linux-patching-action-runner/reports/$RUN_ID"
 
-          find "/opt/ansible/reports/$RUN_ID" \
+          find "/data/linux-patching-action-runner/reports/$RUN_ID" \
             -type f -print 2>/dev/null || true
 
       - name: Upload patching reports
@@ -117,7 +117,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: linux-patching-reports-${{ github.run_id }}
-          path: /opt/ansible/reports/${{ github.run_id }}-${{ github.run_attempt }}/
+          path: /data/linux-patching-action-runner/reports/${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: warn
           retention-days: 30
 
