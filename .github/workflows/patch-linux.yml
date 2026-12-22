@@ -63,7 +63,7 @@ jobs:
       - name: Prepare report directories
         shell: bash
         run: |
-          REPORT_DIR="/opt/ansible/reports/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          REPORT_DIR="/data/linux-patching-action-runner/reports/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
           mkdir -p "$REPORT_DIR/prepatch"
           mkdir -p "$REPORT_DIR/patch"
