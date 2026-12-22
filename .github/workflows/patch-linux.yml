@@ -74,15 +74,15 @@ jobs:
       - name: Verify Ansible configuration
         shell: bash
         run: |
-          /opt/ansible/venv/bin/ansible --version
+          /usr/bin/ansible --version
 
-          /opt/ansible/venv/bin/ansible \
+          /usr/bin/ansible \
             "$TARGET_GROUP" -m ping
 
       - name: Run pre-patching checks
         shell: bash
         run: |
-          /opt/ansible/venv/bin/ansible-playbook \
+          /usr/bin/ansible-playbook \
             playbooks/prepatch.yml \
             --limit "$TARGET_GROUP" \
             --extra-vars "run_id=$RUN_ID"

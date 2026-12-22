@@ -1,0 +1,123 @@
+
+name: Linux Patching Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_group:
+        description: "Select Linux server group"
+        required: true
+        type: choice
+        options:
+          - all
+          - ubuntu
+          - rhel
+
+      approval:
+        description: "Type PATCH to authorize patching"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-patching-production
+  cancel-in-progress: false
+
+jobs:
+  linux-patching:
+    name: Linux Precheck, Patching and Postcheck
+
+    runs-on: [self-hosted, linux, ansible-patching]
+
+    environment: production
+
+    timeout-minutes: 180
+
+    steps:
+
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v6
+
+      - name: Validate patch approval
+        shell: bash
+        run: |
+          if [[ "${{ inputs.approval }}" != "PATCH" ]]; then
+            echo "ERROR: Patch approval not provided."
+            exit 1
+          fi
+
+      - name: Configure execution variables
+        shell: bash
+        run: |
+          echo "RUN_ID=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+
+          case "${{ inputs.target_group }}" in
+            all)    echo "TARGET_GROUP=linux" >> "$GITHUB_ENV" ;;
+            ubuntu) echo "TARGET_GROUP=ubuntu" >> "$GITHUB_ENV" ;;
+            rhel)   echo "TARGET_GROUP=rhel" >> "$GITHUB_ENV" ;;
+            *)      echo "Invalid target group"; exit 1 ;;
+          esac
+
+      - name: Prepare report directories
+        shell: bash
+        run: |
+          REPORT_DIR="/data/linux-patching-action-runner/reports/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          mkdir -p "$REPORT_DIR/prepatch"
+          mkdir -p "$REPORT_DIR/patch"
+          mkdir -p "$REPORT_DIR/postpatch"
+
+          chmod 750 "$REPORT_DIR"
+
+      - name: Verify Ansible configuration
+        shell: bash
+        run: |
+          /opt/ansible/venv/bin/ansible --version
+
+          /opt/ansible/venv/bin/ansible \
+            "$TARGET_GROUP" -m ping
+
+      - name: Run pre-patching checks
+        shell: bash
+        run: |
+          /opt/ansible/venv/bin/ansible-playbook \
+            playbooks/prepatch.yml \
+            --limit "$TARGET_GROUP" \
+            --extra-vars "run_id=$RUN_ID"
+
+      - name: Run Linux patching
+        shell: bash
+        run: |
+          /opt/ansible/venv/bin/ansible-playbook \
+            playbooks/patch.yml \
+            --limit "$TARGET_GROUP" \
+            --extra-vars "run_id=$RUN_ID"
+
+      - name: Run post-patching validation
+        shell: bash
+        run: |
+          /opt/ansible/venv/bin/ansible-playbook \
+            playbooks/postpatch.yml \
+            --limit "$TARGET_GROUP" \
+            --extra-vars "run_id=$RUN_ID"
+
+      - name: Display report location
+        if: always()
+        shell: bash
+        run: |
+          echo "Reports: /opt/ansible/reports/$RUN_ID"
+
+          find "/opt/ansible/reports/$RUN_ID" \
+            -type f -print 2>/dev/null || true
+
+      - name: Upload patching reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-patching-reports-${{ github.run_id }}
+          path: /opt/ansible/reports/${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: warn
+          retention-days: 30
+
