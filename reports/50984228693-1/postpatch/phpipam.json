@@ -1,0 +1,11 @@
+{
+    "failed_services": [],
+    "hostname": "phpipam",
+    "ip_address": "10.0.10.5",
+    "kernel_after": "7.0.0-48-generic",
+    "os": "Ubuntu",
+    "os_version": "26.04",
+    "pending_reboot": false,
+    "root_free_mb": 4828,
+    "validation_status": "POSTCHECK_PASSED"
+}
