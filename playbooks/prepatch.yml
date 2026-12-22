@@ -3,7 +3,10 @@
   hosts: all
   become: true
   gather_facts: true
-  serial: "{{ patch_serial | default(2) }}"
+#  serial: "{{ patch_serial | default(5) }}"
+
+  vars_files:
+    - ../group_vars/all/main.yml
 
   tasks:
 
@@ -80,6 +83,14 @@
           root_free_mb: "{{ root_free_mb }}"
           pending_updates: "{{ pending_updates }}"
           status: "PRECHECK_PASSED"
+
+    - name: Create prepatch report directory on Ansible master
+      ansible.builtin.file:
+        path: "{{ report_base_dir }}/{{ run_id }}/prepatch"
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
 
     - name: Save prepatch report on Ansible control node
       ansible.builtin.copy:
