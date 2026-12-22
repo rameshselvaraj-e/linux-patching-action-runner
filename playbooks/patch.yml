@@ -5,6 +5,9 @@
   gather_facts: true
   serial: "{{ patch_serial | default(2) }}"
 
+  vars_files:
+    - ../group_vars/all/main.yml
+
   tasks:
 
     - name: Update Ubuntu package cache
@@ -87,6 +90,15 @@
           kernel_after: "{{ patched_kernel.stdout }}"
           reboot_required: "{{ reboot_needed }}"
           patch_status: "PATCH_COMPLETED"
+
+
+    - name: Create patch report directory on Ansible master
+      ansible.builtin.file:
+        path: "{{ report_base_dir }}/{{ run_id }}/patch"
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
 
     - name: Save patch report on Ansible control node
       ansible.builtin.copy:

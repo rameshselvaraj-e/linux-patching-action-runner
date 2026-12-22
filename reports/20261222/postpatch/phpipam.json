@@ -6,6 +6,6 @@
     "os": "Ubuntu",
     "os_version": "26.04",
     "pending_reboot": false,
-    "root_free_mb": 4830,
+    "root_free_mb": 4828,
     "validation_status": "POSTCHECK_PASSED"
 }
