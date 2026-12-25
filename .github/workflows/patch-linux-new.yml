@@ -44,6 +44,7 @@ jobs:
       ANSIBLE_CONFIG: ${{ github.workspace }}/ansible.cfg
       LIMIT_GROUP: ${{ inputs.target_group == 'all' && 'linux' || inputs.target_group }}
       RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      REPORT_DIR: ${{ github.workspace }}/reports
 
     steps:
       - name: Checkout GitHub repository
@@ -74,7 +75,8 @@ jobs:
             -i inventory/hosts.ini \
             playbooks/prepatch.yml \
             --limit "$LIMIT_GROUP" \
-            -e "run_id=$RUN_ID"
+            -e "run_id=$RUN_ID""\
+            -e "report_base_dir=$REPORT_DIR"
 
       - name: Execute Patch Playbook
         if: ${{ inputs.phase == 'full' || inputs.phase == 'patch' }}
@@ -83,7 +85,8 @@ jobs:
             -i inventory/hosts.ini \
             playbooks/patch.yml \
             --limit "$LIMIT_GROUP" \
-            -e "run_id=$RUN_ID"
+            -e "run_id=$RUN_ID" \
+            -e "report_base_dir=$REPORT_DIR"
 
       - name: Execute Postpatch Playbook
         if: ${{ inputs.phase == 'full' || inputs.phase == 'postpatch' }}
@@ -92,7 +95,8 @@ jobs:
             -i inventory/hosts.ini \
             playbooks/postpatch.yml \
             --limit "$LIMIT_GROUP" \
-            -e "run_id=$RUN_ID"
+            -e "run_id=$RUN_ID" \
+            -e "report_base_dir=$REPORT_DIR"
 
       - name: Upload patching reports
         if: always()

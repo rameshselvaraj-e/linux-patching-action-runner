@@ -1,0 +1,11 @@
+{
+    "failed_services": [],
+    "hostname": "vmwebapppr01",
+    "ip_address": "10.0.10.20",
+    "kernel_after": "7.0.0-56-generic",
+    "os": "Ubuntu",
+    "os_version": "26.04",
+    "pending_reboot": false,
+    "root_free_mb": 3856,
+    "validation_status": "POSTCHECK_PASSED"
+}

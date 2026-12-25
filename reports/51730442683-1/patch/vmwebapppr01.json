@@ -1,0 +1,7 @@
+{
+    "hostname": "vmwebapppr01",
+    "kernel_after": "7.0.0-56-generic",
+    "os": "Ubuntu",
+    "patch_status": "PATCH_COMPLETED",
+    "reboot_required": true
+}

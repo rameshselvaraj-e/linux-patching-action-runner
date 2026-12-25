@@ -1,0 +1,11 @@
+{
+    "hostname": "vmwebapppr01",
+    "ip_address": "10.0.10.20",
+    "kernel": "7.0.0-48-generic",
+    "os": "Ubuntu",
+    "os_version": "26.04",
+    "pending_updates": 15,
+    "root_free_mb": 4208,
+    "status": "PRECHECK_PASSED",
+    "uptime": "up 4 minutes"
+}

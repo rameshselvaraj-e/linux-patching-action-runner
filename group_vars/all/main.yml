@@ -13,7 +13,8 @@ reboot_timeout: 1800
 upgrade_type: dist
 
 # Report location on Ansible control node
-report_base_dir: /data/linux-patching-action-runner/reports
+#report_base_dir: /data/linux-patching-action-runner/reports
+report_base_dir: "{{ playbook_dir }}/../reports"
 
 #Run id
 run_id: "{{ lookup('pipe', 'date +%Y%m%d') }}"
