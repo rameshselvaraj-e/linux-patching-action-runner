@@ -9187,3 +9187,62 @@ Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:100:13
 2026-12-25 08:26:29,741 p=14681 u=itadmin n=ansible INFO| PLAYBOOK RECAP ***********************************************************************************************************************************************************************************************
 2026-12-25 08:26:29,741 p=14681 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 3 seconds
 
+2026-12-25 08:36:53,312 p=15037 u=itadmin n=ansible INFO| PLAY [Linux pre-patching checks] ***********************************************
+2026-12-25 08:36:53,318 p=15037 u=itadmin n=ansible INFO| TASK [Gathering Facts] *********************************************************
+2026-12-25 08:36:54,706 p=15037 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 08:36:54,712 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 08:36:54,715 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 08:36:54,718 p=15037 u=itadmin n=ansible INFO| TASK [Create prepatch report directory on Ansible control node] ****************
+2026-12-25 08:36:55,074 p=15037 u=itadmin n=ansible INFO| ok: [phpipam -> localhost]
+2026-12-25 08:36:55,080 p=15037 u=itadmin n=ansible INFO| TASK [Calculate free space on root filesystem] *********************************
+2026-12-25 08:36:55,137 p=15037 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 08:36:55,145 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 08:36:55,158 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 08:36:55,162 p=15037 u=itadmin n=ansible INFO| TASK [Update Ubuntu package cache (metadata only)] *****************************
+2026-12-25 08:36:55,991 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 08:36:55,999 p=15037 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 08:36:56,010 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 08:36:56,014 p=15037 u=itadmin n=ansible INFO| TASK [Count available Ubuntu package updates] **********************************
+2026-12-25 08:36:56,701 p=15037 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 08:36:56,720 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 08:36:56,727 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 08:36:56,732 p=15037 u=itadmin n=ansible INFO| TASK [Check available RHEL package updates] ************************************
+2026-12-25 08:36:56,758 p=15037 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 08:36:56,758 p=15037 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 08:36:56,764 p=15037 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 08:36:56,768 p=15037 u=itadmin n=ansible INFO| TASK [Set Ubuntu pending update count] *****************************************
+2026-12-25 08:36:56,803 p=15037 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 08:36:56,809 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 08:36:56,817 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 08:36:56,821 p=15037 u=itadmin n=ansible INFO| TASK [Set RHEL pending update count] *******************************************
+2026-12-25 08:36:56,837 p=15037 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 08:36:56,848 p=15037 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 08:36:56,854 p=15037 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 08:36:56,857 p=15037 u=itadmin n=ansible INFO| TASK [Build prepatch report] ***************************************************
+2026-12-25 08:36:56,899 p=15037 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 08:36:56,914 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 08:36:56,923 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 08:36:56,928 p=15037 u=itadmin n=ansible INFO| TASK [Save prepatch report on Ansible control node] ****************************
+2026-12-25 08:36:57,775 p=15037 u=itadmin n=ansible INFO| changed: [phpipam -> localhost]
+2026-12-25 08:36:57,905 p=15037 u=itadmin n=ansible INFO| changed: [vmwebapppr01 -> localhost]
+2026-12-25 08:36:57,908 p=15037 u=itadmin n=ansible INFO| changed: [esrjenkins -> localhost]
+2026-12-25 08:36:57,912 p=15037 u=itadmin n=ansible INFO| TASK [Validate root filesystem capacity] ***************************************
+2026-12-25 08:36:57,944 p=15037 u=itadmin n=ansible INFO| ok: [phpipam] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 08:36:57,962 p=15037 u=itadmin n=ansible INFO| ok: [vmwebapppr01] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 08:36:57,993 p=15037 u=itadmin n=ansible INFO| ok: [esrjenkins] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 08:36:57,994 p=15037 u=itadmin n=ansible INFO| PLAY RECAP *********************************************************************
+2026-12-25 08:36:57,994 p=15037 u=itadmin n=ansible INFO| esrjenkins                 : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 08:36:57,994 p=15037 u=itadmin n=ansible INFO| phpipam                    : ok=9    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 08:36:57,994 p=15037 u=itadmin n=ansible INFO| vmwebapppr01               : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 08:36:57,994 p=15037 u=itadmin n=ansible INFO| PLAYBOOK RECAP *****************************************************************
+2026-12-25 08:36:57,994 p=15037 u=itadmin n=ansible INFO| Playbook run took 0 days, 0 hours, 0 minutes, 4 seconds
+
