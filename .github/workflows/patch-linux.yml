@@ -1,10 +1,11 @@
+
 name: Linux Patching Automation
 
 on:
   workflow_dispatch:
     inputs:
       phase:
-        description: Select patching phase
+        description: Select execution phase
         required: true
         type: choice
         default: full
@@ -13,8 +14,9 @@ on:
           - prepatch
           - patch
           - postpatch
+
       target_group:
-        description: Select target Linux servers
+        description: Select Linux servers
         required: true
         type: choice
         default: all
@@ -22,103 +24,103 @@ on:
           - all
           - ubuntu
           - rhel
+
       approval:
-        description: Type PATCH to confirm execution
+        description: Type PATCH to confirm
         required: true
         type: string
 
 permissions:
   contents: read
 
-concurrency:
-  group: linux-patching-${{ inputs.target_group }}
-  cancel-in-progress: false
-
 jobs:
   linux-patching:
-    name: ${{ inputs.phase }} - ${{ inputs.target_group }}
     runs-on: [self-hosted, linux, ansible-patching]
+
+    defaults:
+      run:
+        working-directory: /data/linux-patching-action-runner
+
     env:
+      ANSIBLE_CONFIG: /data/linux-patching-action-runner/ansible.cfg
       PROJECT_DIR: /data/linux-patching-action-runner
       REPORT_DIR: /data/linux-patching-action-runner/reports
-      ANSIBLE_CONFIG: /data/linux-patching-action-runner/ansible.cfg
       RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       LIMIT_GROUP: ${{ inputs.target_group == 'all' && 'linux' || inputs.target_group }}
-      SELECTED_PHASE: ${{ inputs.phase }}
-      APPROVAL: ${{ inputs.approval }}
 
     steps:
+      - name: Verify project directory
+        run: |
+          set -e
+          echo "Current directory:"
+          pwd
+
+          echo "Project directory:"
+          ls -la /data/linux-patching-action-runner
+
+          test -f ansible.cfg
+          test -f inventory/hosts.ini
+          test -f playbooks/prepatch.yml
+          test -f playbooks/patch.yml
+          test -f playbooks/postpatch.yml
+
+          echo "Ansible configuration:"
+          ansible --version
+
+          echo "Loaded configuration:"
+          ansible-config dump --only-changed
+
       - name: Verify approval
         run: |
-          if [ "$APPROVAL" != "PATCH" ]; then
-            echo "Approval text must be exactly PATCH."
+          if [ "${{ inputs.approval }}" != "PATCH" ]; then
+            echo "Please enter PATCH."
             exit 1
           fi
 
-      # No actions/checkout is used. The repository already exists at PROJECT_DIR.
-      - name: Update existing project checkout
+      - name: Create report directories
         run: |
-          set -euo pipefail
-          test -d "$PROJECT_DIR/.git" || {
-            echo "Git repository not found at $PROJECT_DIR"
-            exit 1
-          }
-          git -C "$PROJECT_DIR" pull --ff-only origin main
-
-      - name: Verify project, Ansible and report paths
-        run: |
-          set -euo pipefail
-          echo "Runner service user:"
-          id
-          echo "Runner's default directory (informational only):"
-          pwd
-          echo "Ansible project directory:"
-          cd "$PROJECT_DIR"
-          pwd
-          git rev-parse --show-toplevel
-          echo "Ansible config:"
-          ansible --version
-          ansible-config dump --only-changed
-          echo "Creating reports under: $REPORT_DIR/$RUN_ID"
           mkdir -p "$REPORT_DIR/$RUN_ID/prepatch"
           mkdir -p "$REPORT_DIR/$RUN_ID/patch"
           mkdir -p "$REPORT_DIR/$RUN_ID/postpatch"
-          test -w "$REPORT_DIR"
 
-      - name: Execute Prepatch Playbook
+      - name: Run Prepatch
         if: ${{ inputs.phase == 'full' || inputs.phase == 'prepatch' }}
-        working-directory: /data/linux-patching-action-runner
         run: |
-          ansible-playbook -i inventory/hosts.ini playbooks/prepatch.yml \
+          ansible-playbook \
+            -i /data/linux-patching-action-runner/inventory/hosts.ini \
+            /data/linux-patching-action-runner/playbooks/prepatch.yml \
             --limit "$LIMIT_GROUP" \
             -e "run_id=$RUN_ID" \
             -e "report_base_dir=$REPORT_DIR"
 
-      - name: Execute Patch Playbook
+      - name: Run Patch
         if: ${{ inputs.phase == 'full' || inputs.phase == 'patch' }}
-        working-directory: /data/linux-patching-action-runner
         run: |
-          ansible-playbook -i inventory/hosts.ini playbooks/patch.yml \
+          ansible-playbook \
+            -i /data/linux-patching-action-runner/inventory/hosts.ini \
+            /data/linux-patching-action-runner/playbooks/patch.yml \
             --limit "$LIMIT_GROUP" \
             -e "run_id=$RUN_ID" \
             -e "report_base_dir=$REPORT_DIR"
 
-      - name: Execute Postpatch Playbook
+      - name: Run Postpatch
         if: ${{ inputs.phase == 'full' || inputs.phase == 'postpatch' }}
-        working-directory: /data/linux-patching-action-runner
         run: |
-          ansible-playbook -i inventory/hosts.ini playbooks/postpatch.yml \
+          ansible-playbook \
+            -i /data/linux-patching-action-runner/inventory/hosts.ini \
+            /data/linux-patching-action-runner/playbooks/postpatch.yml \
             --limit "$LIMIT_GROUP" \
             -e "run_id=$RUN_ID" \
             -e "report_base_dir=$REPORT_DIR"
 
-      - name: List generated reports
+      - name: Verify reports
         if: always()
         run: |
-          echo "Expected report location: $REPORT_DIR/$RUN_ID"
-          find "$REPORT_DIR/$RUN_ID" -type f -maxdepth 4 -print 2>/dev/null || true
+          echo "Reports location:"
+          find /data/linux-patching-action-runner/reports \
+            -maxdepth 4 -type f -print || true
 
-      - name: Upload patching reports
+      - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -126,3 +128,4 @@ jobs:
           path: /data/linux-patching-action-runner/reports/${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: warn
           retention-days: 30
+
