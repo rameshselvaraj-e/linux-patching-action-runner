@@ -51,7 +51,7 @@ jobs:
       - name: Checkout GitHub repository
 #        uses: actions/checkout@v4
     
-      -name: Update Ansible Project
+      - name: Update Ansible Project
        run: |
          cd "$PROJECT_DIR"
          git pull --ff-only origin main
