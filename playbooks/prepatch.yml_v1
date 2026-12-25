@@ -1,0 +1,101 @@
+---
+- name: Linux pre-patching health checks
+  hosts: all
+  become: true
+  gather_facts: true
+#  serial: "{{ patch_serial | default(5) }}"
+
+  vars_files:
+    - ../group_vars/all/main.yml
+
+  tasks:
+
+    - name: Check SSH connectivity
+      ansible.builtin.ping:
+
+    - name: Collect root filesystem information
+      ansible.builtin.command: df -Pm /
+      register: root_disk
+      changed_when: false
+
+    - name: Get root filesystem free space
+      ansible.builtin.set_fact:
+        root_free_mb: "{{ root_disk.stdout_lines[-1].split()[3] | int }}"
+
+    - name: Get current kernel
+      ansible.builtin.command: uname -r
+      register: current_kernel
+      changed_when: false
+
+    - name: Get server uptime
+      ansible.builtin.command: uptime -p
+      register: server_uptime
+      changed_when: false
+
+    - name: Check Ubuntu pending updates
+      ansible.builtin.shell: |
+        apt-get update -qq
+        apt list --upgradable 2>/dev/null | tail -n +2 | wc -l
+      args:
+        executable: /bin/bash
+      register: ubuntu_updates
+      changed_when: false
+      when: ansible_os_family == "Debian"
+
+    - name: Check RHEL pending updates
+      ansible.builtin.command: dnf -q check-update
+      register: rhel_updates
+      changed_when: false
+      failed_when: rhel_updates.rc not in [0, 100]
+      when: ansible_os_family == "RedHat"
+
+    - name: Set update count for RHEL
+      ansible.builtin.set_fact:
+        pending_updates: >-
+          {{
+            rhel_updates.stdout_lines | default([]) | length
+          }}
+      when: ansible_os_family == "RedHat"
+
+    - name: Set update count for Ubuntu
+      ansible.builtin.set_fact:
+        pending_updates: "{{ ubuntu_updates.stdout | int }}"
+      when: ansible_os_family == "Debian"
+
+    - name: Validate root filesystem capacity
+      ansible.builtin.assert:
+        that:
+          - root_free_mb | int >= minimum_root_free_mb | int
+        fail_msg: >-
+          Insufficient root disk space on {{ inventory_hostname }}.
+          Available: {{ root_free_mb }} MB.
+        success_msg: "Root filesystem capacity validated."
+
+    - name: Set prepatch report
+      ansible.builtin.set_fact:
+        prepatch_report:
+          hostname: "{{ inventory_hostname }}"
+          ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
+          os: "{{ ansible_distribution }}"
+          os_version: "{{ ansible_distribution_version }}"
+          kernel: "{{ current_kernel.stdout }}"
+          uptime: "{{ server_uptime.stdout }}"
+          root_free_mb: "{{ root_free_mb }}"
+          pending_updates: "{{ pending_updates }}"
+          status: "PRECHECK_PASSED"
+
+    - name: Create prepatch report directory on Ansible master
+      ansible.builtin.file:
+        path: "{{ report_base_dir }}/{{ run_id }}/prepatch"
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Save prepatch report on Ansible control node
+      ansible.builtin.copy:
+        content: "{{ prepatch_report | to_nice_json }}"
+        dest: "{{ report_base_dir }}/{{ run_id }}/prepatch/{{ inventory_hostname }}.json"
+        mode: "0644"
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,8 @@
+# Runtime reports are kept on the Ansible control node and uploaded as workflow artifacts.
+reports/*
+!reports/.gitkeep
+
+# Ansible runtime files
+*.retry
+*.log
+__pycache__/

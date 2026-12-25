@@ -1,98 +1,18 @@
 ---
-- name: Patch Ubuntu and Red Hat Linux servers
-  hosts: all
+- name: Patch Linux servers
+  hosts: linux
   become: true
   gather_facts: true
-  serial: "{{ patch_serial | default(2) }}"
+  serial: "{{ patch_serial | int }}"
 
   vars_files:
     - ../group_vars/all/main.yml
 
+  vars:
+    run_id: "{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}"
+
   tasks:
-
-    - name: Update Ubuntu package cache
-      ansible.builtin.apt:
-        update_cache: true
-        cache_valid_time: 0
-      when: ansible_os_family == "Debian"
-
-    - name: Upgrade Ubuntu packages
-      ansible.builtin.apt:
-        upgrade: dist
-        update_cache: false
-        autoremove: true
-        autoclean: true
-      register: ubuntu_patch
-      when: ansible_os_family == "Debian"
-
-    - name: Install RHEL reboot detection utility
-      ansible.builtin.dnf:
-        name: dnf-plugins-core
-        state: present
-      when: ansible_os_family == "RedHat"
-
-    - name: Update RHEL packages
-      ansible.builtin.dnf:
-        name: "*"
-        state: latest
-        update_cache: true
-        exclude: "{{ rhel_exclude_packages }}"
-      register: rhel_patch
-      when: ansible_os_family == "RedHat"
-
-    - name: Check Ubuntu reboot requirement
-      ansible.builtin.stat:
-        path: /var/run/reboot-required
-      register: ubuntu_reboot
-      when: ansible_os_family == "Debian"
-
-    - name: Check RHEL reboot requirement
-      ansible.builtin.command: needs-restarting -r
-      register: rhel_reboot
-      changed_when: false
-      failed_when: rhel_reboot.rc not in [0, 1]
-      when: ansible_os_family == "RedHat"
-
-    - name: Set reboot requirement for Ubuntu
-      ansible.builtin.set_fact:
-        reboot_needed: "{{ ubuntu_reboot.stat.exists }}"
-      when: ansible_os_family == "Debian"
-
-    - name: Set reboot requirement for RHEL
-      ansible.builtin.set_fact:
-        reboot_needed: "{{ rhel_reboot.rc == 1 }}"
-      when: ansible_os_family == "RedHat"
-
-    - name: Reboot server when required
-      ansible.builtin.reboot:
-        reboot_timeout: "{{ reboot_timeout }}"
-        connect_timeout: 10
-        post_reboot_delay: 30
-        test_command: whoami
-      when: reboot_needed | bool
-
-    - name: Verify server connectivity after patching
-      ansible.builtin.wait_for_connection:
-        delay: 10
-        timeout: "{{ reboot_timeout }}"
-      when: reboot_needed | bool
-
-    - name: Get running kernel after patching
-      ansible.builtin.command: uname -r
-      register: patched_kernel
-      changed_when: false
-
-    - name: Save patching status
-      ansible.builtin.set_fact:
-        patch_result:
-          hostname: "{{ inventory_hostname }}"
-          os: "{{ ansible_distribution }}"
-          kernel_after: "{{ patched_kernel.stdout }}"
-          reboot_required: "{{ reboot_needed }}"
-          patch_status: "PATCH_COMPLETED"
-
-
-    - name: Create patch report directory on Ansible master
+    - name: Create patch report directory on Ansible control node
       ansible.builtin.file:
         path: "{{ report_base_dir }}/{{ run_id }}/patch"
         state: directory
@@ -100,10 +20,96 @@
       delegate_to: localhost
       run_once: true
 
+    - name: Record kernel before patching
+      ansible.builtin.set_fact:
+        kernel_before: "{{ ansible_kernel }}"
+
+    - name: Ensure reboot detection utility is installed on RHEL
+      ansible.builtin.package:
+        name: "{{ 'dnf-plugins-core' if (ansible_distribution_major_version | int) >= 8 else 'yum-utils' }}"
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: Upgrade Ubuntu packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        autoremove: false
+      register: ubuntu_patch_result
+      when: ansible_os_family == "Debian"
+
+    - name: Upgrade RHEL 8 and newer packages
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+      register: rhel_patch_result
+      when:
+        - ansible_os_family == "RedHat"
+        - (ansible_distribution_major_version | int) >= 8
+
+    - name: Upgrade RHEL 7 packages
+      ansible.builtin.yum:
+        name: "*"
+        state: latest
+      register: rhel_patch_result
+      when:
+        - ansible_os_family == "RedHat"
+        - (ansible_distribution_major_version | int) < 8
+
+    - name: Check Ubuntu reboot-required flag
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: ubuntu_reboot_flag
+      when: ansible_os_family == "Debian"
+
+    - name: Check RHEL reboot requirement
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_reboot_check
+      changed_when: false
+      failed_when: rhel_reboot_check.rc not in [0, 1]
+      when: ansible_os_family == "RedHat"
+
+    - name: Set reboot requirement for Ubuntu
+      ansible.builtin.set_fact:
+        reboot_required: "{{ ubuntu_reboot_flag.stat.exists | default(false) }}"
+      when: ansible_os_family == "Debian"
+
+    - name: Set reboot requirement for RHEL
+      ansible.builtin.set_fact:
+        reboot_required: "{{ rhel_reboot_check.rc == 1 }}"
+      when: ansible_os_family == "RedHat"
+
+    - name: Reboot server when required
+      ansible.builtin.reboot:
+        reboot_timeout: "{{ reboot_timeout | int }}"
+        connect_timeout: 10
+        post_reboot_delay: 15
+      when: reboot_required | bool
+
+    - name: Refresh facts after patching/reboot
+      ansible.builtin.setup:
+
+    - name: Build patch report
+      ansible.builtin.set_fact:
+        patch_report:
+          run_id: "{{ run_id }}"
+          hostname: "{{ inventory_hostname }}"
+          distribution: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
+          kernel_before: "{{ kernel_before }}"
+          kernel_after: "{{ ansible_kernel }}"
+          reboot_required: "{{ reboot_required | bool }}"
+          reboot_performed: "{{ reboot_required | bool }}"
+          patch_completed_at: "{{ ansible_date_time.iso8601 }}"
+          patch_result_changed: >-
+            {{
+              (ubuntu_patch_result.changed | default(false))
+              or (rhel_patch_result.changed | default(false))
+            }}
+
     - name: Save patch report on Ansible control node
       ansible.builtin.copy:
-        content: "{{ patch_result | to_nice_json }}"
+        content: "{{ patch_report | to_nice_json }}"
         dest: "{{ report_base_dir }}/{{ run_id }}/patch/{{ inventory_hostname }}.json"
         mode: "0644"
       delegate_to: localhost
-      become: false
+

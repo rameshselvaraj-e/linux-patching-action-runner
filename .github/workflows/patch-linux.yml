@@ -1,20 +1,29 @@
-
 name: Linux Patching Automation
 
 on:
   workflow_dispatch:
     inputs:
-      target_group:
-        description: "Select Linux server group"
+      phase:
+        description: Select patching phase
         required: true
         type: choice
+        default: full
+        options:
+          - full
+          - prepatch
+          - patch
+          - postpatch
+      target_group:
+        description: Select target Linux servers
+        required: true
+        type: choice
+        default: all
         options:
           - all
           - ubuntu
           - rhel
-
       approval:
-        description: "Type PATCH to authorize patching"
+        description: Type PATCH to confirm execution
         required: true
         type: string
 
@@ -22,102 +31,98 @@ permissions:
   contents: read
 
 concurrency:
-  group: linux-patching-production
+  group: linux-patching-${{ inputs.target_group }}
   cancel-in-progress: false
 
 jobs:
   linux-patching:
-    name: Linux Precheck, Patching and Postcheck
-
+    name: ${{ inputs.phase }} - ${{ inputs.target_group }}
     runs-on: [self-hosted, linux, ansible-patching]
-
-    environment: production
-
-    timeout-minutes: 180
+    env:
+      PROJECT_DIR: /data/linux-patching-action-runner
+      REPORT_DIR: /data/linux-patching-action-runner/reports
+      ANSIBLE_CONFIG: /data/linux-patching-action-runner/ansible.cfg
+      RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      LIMIT_GROUP: ${{ inputs.target_group == 'all' && 'linux' || inputs.target_group }}
+      SELECTED_PHASE: ${{ inputs.phase }}
+      APPROVAL: ${{ inputs.approval }}
 
     steps:
-
-      - name: Checkout GitHub repository
-        uses: actions/checkout@v6
-
-      - name: Validate patch approval
-        shell: bash
+      - name: Verify approval
         run: |
-          if [[ "${{ inputs.approval }}" != "PATCH" ]]; then
-            echo "ERROR: Patch approval not provided."
+          if [ "$APPROVAL" != "PATCH" ]; then
+            echo "Approval text must be exactly PATCH."
             exit 1
           fi
 
-      - name: Configure execution variables
-        shell: bash
+      # No actions/checkout is used. The repository already exists at PROJECT_DIR.
+      - name: Update existing project checkout
         run: |
-          echo "RUN_ID=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+          set -euo pipefail
+          test -d "$PROJECT_DIR/.git" || {
+            echo "Git repository not found at $PROJECT_DIR"
+            exit 1
+          }
+          git -C "$PROJECT_DIR" pull --ff-only origin main
 
-          case "${{ inputs.target_group }}" in
-            all)    echo "TARGET_GROUP=linux" >> "$GITHUB_ENV" ;;
-            ubuntu) echo "TARGET_GROUP=ubuntu" >> "$GITHUB_ENV" ;;
-            rhel)   echo "TARGET_GROUP=rhel" >> "$GITHUB_ENV" ;;
-            *)      echo "Invalid target group"; exit 1 ;;
-          esac
-
-      - name: Prepare report directories
-        shell: bash
+      - name: Verify project, Ansible and report paths
         run: |
-          REPORT_DIR="/data/linux-patching-action-runner/reports/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          set -euo pipefail
+          echo "Runner service user:"
+          id
+          echo "Runner's default directory (informational only):"
+          pwd
+          echo "Ansible project directory:"
+          cd "$PROJECT_DIR"
+          pwd
+          git rev-parse --show-toplevel
+          echo "Ansible config:"
+          ansible --version
+          ansible-config dump --only-changed
+          echo "Creating reports under: $REPORT_DIR/$RUN_ID"
+          mkdir -p "$REPORT_DIR/$RUN_ID/prepatch"
+          mkdir -p "$REPORT_DIR/$RUN_ID/patch"
+          mkdir -p "$REPORT_DIR/$RUN_ID/postpatch"
+          test -w "$REPORT_DIR"
 
-          mkdir -p "$REPORT_DIR/prepatch"
-          mkdir -p "$REPORT_DIR/patch"
-          mkdir -p "$REPORT_DIR/postpatch"
-
-          chmod 750 "$REPORT_DIR"
-
-      - name: Verify Ansible configuration
-        shell: bash
+      - name: Execute Prepatch Playbook
+        if: ${{ inputs.phase == 'full' || inputs.phase == 'prepatch' }}
+        working-directory: /data/linux-patching-action-runner
         run: |
-          /usr/bin/ansible --version
+          ansible-playbook -i inventory/hosts.ini playbooks/prepatch.yml \
+            --limit "$LIMIT_GROUP" \
+            -e "run_id=$RUN_ID" \
+            -e "report_base_dir=$REPORT_DIR"
 
-          /usr/bin/ansible \
-            "$TARGET_GROUP" -m ping
-
-      - name: Run pre-patching checks
-        shell: bash
+      - name: Execute Patch Playbook
+        if: ${{ inputs.phase == 'full' || inputs.phase == 'patch' }}
+        working-directory: /data/linux-patching-action-runner
         run: |
-          /usr/bin/ansible-playbook \
-            playbooks/prepatch.yml \
-            --limit "$TARGET_GROUP" \
-            --extra-vars "run_id=$RUN_ID"
+          ansible-playbook -i inventory/hosts.ini playbooks/patch.yml \
+            --limit "$LIMIT_GROUP" \
+            -e "run_id=$RUN_ID" \
+            -e "report_base_dir=$REPORT_DIR"
 
-      - name: Run Linux patching
-        shell: bash
+      - name: Execute Postpatch Playbook
+        if: ${{ inputs.phase == 'full' || inputs.phase == 'postpatch' }}
+        working-directory: /data/linux-patching-action-runner
         run: |
-          /usr/bin/ansible-playbook \
-            playbooks/patch.yml \
-            --limit "$TARGET_GROUP" \
-            --extra-vars "run_id=$RUN_ID"
+          ansible-playbook -i inventory/hosts.ini playbooks/postpatch.yml \
+            --limit "$LIMIT_GROUP" \
+            -e "run_id=$RUN_ID" \
+            -e "report_base_dir=$REPORT_DIR"
 
-      - name: Run post-patching validation
-        shell: bash
-        run: |
-          /usr/bin/ansible-playbook \
-            playbooks/postpatch.yml \
-            --limit "$TARGET_GROUP" \
-            --extra-vars "run_id=$RUN_ID"
-
-      - name: Display report location
+      - name: List generated reports
         if: always()
-        shell: bash
         run: |
-          echo "Reports: /data/linux-patching-action-runner/reports/$RUN_ID"
-
-          find "/data/linux-patching-action-runner/reports/$RUN_ID" \
-            -type f -print 2>/dev/null || true
+          echo "Expected report location: $REPORT_DIR/$RUN_ID"
+          find "$REPORT_DIR/$RUN_ID" -type f -maxdepth 4 -print 2>/dev/null || true
 
       - name: Upload patching reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: linux-patching-reports-${{ github.run_id }}
+          name: linux-patching-reports-${{ github.run_id }}-${{ github.run_attempt }}
           path: /data/linux-patching-action-runner/reports/${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: warn
           retention-days: 30
-

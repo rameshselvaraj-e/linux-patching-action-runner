@@ -3,26 +3,26 @@ ansible_user: itadmin
 ansible_become: true
 ansible_python_interpreter: /usr/bin/python3.14
 
+#Pre/Post Patch Validation
 # Minimum available root filesystem space in MB
 minimum_root_free_mb: 2048
-
 # Wait time after reboot
 reboot_timeout: 1800
+# Maximum hosts patched at a time
+patch_serial: 5
 
 # Package update settings
-upgrade_type: dist
+#upgrade_type: dist
 
 # Report location on Ansible control node
-#report_base_dir: /data/linux-patching-action-runner/reports
-report_base_dir: "{{ playbook_dir }}/../reports"
+report_base_dir: /data/linux-patching-action-runner/reports
+#report_base_dir: "{{ playbook_dir }}/../reports"
 
 #Run id
 run_id: "{{ lookup('pipe', 'date +%Y%m%d') }}"
 
 # Exclude packages if required
-ubuntu_exclude_packages: []
+#ubuntu_exclude_packages: []
 
-rhel_exclude_packages: []
+#rhel_exclude_packages: []
 
-# Maximum hosts patched at a time
-patch_serial: 5

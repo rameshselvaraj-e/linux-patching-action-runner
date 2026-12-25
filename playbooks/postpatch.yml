@@ -1,95 +1,17 @@
-
 ---
 - name: Linux post-patching validation
-  hosts: all
+  hosts: linux
   become: true
   gather_facts: true
-#  serial: "{{ patch_serial | default(5) }}"
 
   vars_files:
     - ../group_vars/all/main.yml
 
+  vars:
+    run_id: "{{ lookup('pipe', 'date +%Y%m%d_%H%M%S') }}"
+
   tasks:
-
-    - name: Validate server connectivity
-      ansible.builtin.ping:
-
-    - name: Get current kernel
-      ansible.builtin.command: uname -r
-      register: post_kernel
-      changed_when: false
-
-    - name: Get root filesystem space
-      ansible.builtin.command: df -Pm /
-      register: post_disk
-      changed_when: false
-
-    - name: Extract free disk space
-      ansible.builtin.set_fact:
-        post_free_mb: "{{ post_disk.stdout_lines[-1].split()[3] | int }}"
-
-    - name: Check failed systemd services
-      ansible.builtin.command: systemctl --failed --no-legend --plain
-      register: failed_services
-      changed_when: false
-
-    - name: Check Ubuntu pending reboot
-      ansible.builtin.stat:
-        path: /var/run/reboot-required
-      register: post_ubuntu_reboot
-      when: ansible_os_family == "Debian"
-
-    - name: Check RHEL pending reboot
-      ansible.builtin.command: needs-restarting -r
-      register: post_rhel_reboot
-      changed_when: false
-      failed_when: post_rhel_reboot.rc not in [0, 1]
-      when: ansible_os_family == "RedHat"
-
-    - name: Set final reboot status
-      ansible.builtin.set_fact:
-        pending_reboot: >-
-          {{
-            post_ubuntu_reboot.stat.exists
-            if ansible_os_family == "Debian"
-            else post_rhel_reboot.rc == 1
-          }}
-
-    - name: Validate disk space
-      ansible.builtin.assert:
-        that:
-          - post_free_mb | int >= minimum_root_free_mb | int
-        fail_msg: "Post-patching disk validation failed."
-
-    - name: Validate no pending reboot
-      ansible.builtin.assert:
-        that:
-          - not (pending_reboot | bool)
-        fail_msg: "Server still requires a reboot."
-
-    - name: Validate critical services
-      ansible.builtin.assert:
-        that:
-          - failed_services.stdout_lines | length == 0
-        fail_msg: >-
-          Failed systemd services detected:
-          {{ failed_services.stdout_lines | join(', ') }}
-
-    - name: Build postpatch report
-      ansible.builtin.set_fact:
-        postpatch_report:
-          hostname: "{{ inventory_hostname }}"
-          ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
-          os: "{{ ansible_distribution }}"
-          os_version: "{{ ansible_distribution_version }}"
-          kernel_after: "{{ post_kernel.stdout }}"
-          root_free_mb: "{{ post_free_mb }}"
-          pending_reboot: "{{ pending_reboot }}"
-          failed_services: "{{ failed_services.stdout_lines }}"
-          validation_status: "POSTCHECK_PASSED"
-
-
-    - name: Create prepatch report directory on Ansible master
+    - name: Create postpatch report directory on Ansible control node
       ansible.builtin.file:
         path: "{{ report_base_dir }}/{{ run_id }}/postpatch"
         state: directory
@@ -97,6 +19,69 @@
       delegate_to: localhost
       run_once: true
 
+    - name: Calculate free space on root filesystem
+      ansible.builtin.set_fact:
+        root_free_mb: >-
+          {{
+            (
+              ansible_mounts
+              | selectattr('mount', 'equalto', '/')
+              | map(attribute='size_available')
+              | first
+              | default(0)
+              | int
+            ) // 1048576
+          }}
+
+    - name: Check Ubuntu reboot-required flag
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: ubuntu_reboot_flag
+      when: ansible_os_family == "Debian"
+
+    - name: Check RHEL reboot requirement
+      ansible.builtin.command: needs-restarting -r
+      register: rhel_reboot_check
+      changed_when: false
+      failed_when: false
+      when: ansible_os_family == "RedHat"
+
+    - name: Check failed systemd services
+      ansible.builtin.command: systemctl --failed --no-legend --plain
+      register: failed_services_result
+      changed_when: false
+      failed_when: false
+
+    - name: Set postpatch validation facts
+      ansible.builtin.set_fact:
+        reboot_required: >-
+          {{
+            (ubuntu_reboot_flag.stat.exists | default(false))
+            if ansible_os_family == "Debian"
+            else (rhel_reboot_check.rc == 1)
+          }}
+        reboot_check_available: >-
+          {{
+            true
+            if ansible_os_family == "Debian"
+            else (rhel_reboot_check.rc in [0, 1])
+          }}
+        failed_services: "{{ failed_services_result.stdout_lines | default([]) }}"
+
+    - name: Build postpatch report
+      ansible.builtin.set_fact:
+        postpatch_report:
+          run_id: "{{ run_id }}"
+          hostname: "{{ inventory_hostname }}"
+          ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
+          distribution: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
+          kernel: "{{ ansible_kernel }}"
+          root_free_mb: "{{ root_free_mb | int }}"
+          minimum_root_free_mb: "{{ minimum_root_free_mb | int }}"
+          reboot_required: "{{ reboot_required | bool }}"
+          reboot_check_available: "{{ reboot_check_available | bool }}"
+          failed_services: "{{ failed_services }}"
+          postpatch_completed_at: "{{ ansible_date_time.iso8601 }}"
 
     - name: Save postpatch report on Ansible control node
       ansible.builtin.copy:
@@ -104,5 +89,20 @@
         dest: "{{ report_base_dir }}/{{ run_id }}/postpatch/{{ inventory_hostname }}.json"
         mode: "0644"
       delegate_to: localhost
-      become: false
+
+    # Validation is deliberately after report creation.
+    - name: Validate postpatch state
+      ansible.builtin.assert:
+        that:
+          - (root_free_mb | int) >= (minimum_root_free_mb | int)
+          - not (reboot_required | bool)
+          - reboot_check_available | bool
+          - (not (fail_on_failed_services | bool)) or (failed_services | length == 0)
+        fail_msg: >-
+          Postpatch validation failed on {{ inventory_hostname }}.
+          root_free_mb={{ root_free_mb }},
+          reboot_required={{ reboot_required }},
+          reboot_check_available={{ reboot_check_available }},
+          failed_services={{ failed_services }}.
+        success_msg: "Postpatch validation passed."
 
