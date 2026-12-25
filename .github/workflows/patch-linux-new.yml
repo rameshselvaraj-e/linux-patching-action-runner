@@ -49,10 +49,10 @@ jobs:
 
     steps:
       - name: Checkout GitHub repository
-#        uses: actions/checkout@v4
+        uses: actions/checkout@v4
     
       - name: Update Ansible Project
-       run: |
+        run: |
          cd "$PROJECT_DIR"
          git pull --ff-only origin main
 
