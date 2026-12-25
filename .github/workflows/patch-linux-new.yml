@@ -49,7 +49,7 @@ jobs:
 
     steps:
       - name: Checkout GitHub repository
-#        uses: actions/checkout@v4
+        uses: actions/checkout@v4
     
       - name: Update Ansible Project
         run: |
