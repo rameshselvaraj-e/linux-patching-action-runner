@@ -1,0 +1,104 @@
+name: Linux Patching Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Select patching phase"
+        required: true
+        type: choice
+        default: full
+        options:
+          - full
+          - prepatch
+          - patch
+          - postpatch
+
+      target_group:
+        description: "Select target Linux servers"
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - ubuntu
+          - rhel
+
+      approval:
+        description: "Type PATCH to confirm execution"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  linux-patching:
+    name: Linux ${{ inputs.phase }} - ${{ inputs.target_group }}
+
+    if: ${{ inputs.approval == 'PATCH' }}
+
+    runs-on: [self-hosted, linux, ansible-patching]
+
+    env:
+      ANSIBLE_CONFIG: ${{ github.workspace }}/ansible.cfg
+      LIMIT_GROUP: ${{ inputs.target_group == 'all' && 'linux' || inputs.target_group }}
+      RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v4
+
+      - name: Verify Ansible environment
+        run: |
+          echo "Selected phase: ${{ inputs.phase }}"
+          echo "Target group: $LIMIT_GROUP"
+          echo "Run ID: $RUN_ID"
+
+          ansible --version
+          ansible-playbook --version
+
+          pwd
+          ls -la
+
+      - name: Create report directories
+        run: |
+          mkdir -p reports/$RUN_ID/prepatch
+          mkdir -p reports/$RUN_ID/patch
+          mkdir -p reports/$RUN_ID/postpatch
+
+      - name: Execute Prepatch Playbook
+        if: ${{ inputs.phase == 'full' || inputs.phase == 'prepatch' }}
+        run: |
+          ansible-playbook \
+            -i inventory/hosts.ini \
+            playbooks/prepatch.yml \
+            --limit "$LIMIT_GROUP" \
+            -e "run_id=$RUN_ID"
+
+      - name: Execute Patch Playbook
+        if: ${{ inputs.phase == 'full' || inputs.phase == 'patch' }}
+        run: |
+          ansible-playbook \
+            -i inventory/hosts.ini \
+            playbooks/patch.yml \
+            --limit "$LIMIT_GROUP" \
+            -e "run_id=$RUN_ID"
+
+      - name: Execute Postpatch Playbook
+        if: ${{ inputs.phase == 'full' || inputs.phase == 'postpatch' }}
+        run: |
+          ansible-playbook \
+            -i inventory/hosts.ini \
+            playbooks/postpatch.yml \
+            --limit "$LIMIT_GROUP" \
+            -e "run_id=$RUN_ID"
+
+      - name: Upload patching reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-patching-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: warn
+          retention-days: 30
