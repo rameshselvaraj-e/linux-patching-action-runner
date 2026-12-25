@@ -14,6 +14,9 @@ patch_serial: 5
 # Package update settings
 #upgrade_type: dist
 
+fail_on_failed_services: false
+
+
 # Report location on Ansible control node
 report_base_dir: /data/linux-patching-action-runner/reports
 #report_base_dir: "{{ playbook_dir }}/../reports"

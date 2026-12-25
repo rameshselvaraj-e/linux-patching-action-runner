@@ -10337,3 +10337,635 @@ Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
 2026-12-25 17:40:34,886 p=17410 u=itadmin n=ansible INFO| esrjenkins                 : ok=8    changed=2    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
 2026-12-25 17:40:34,887 p=17410 u=itadmin n=ansible INFO| phpipam                    : ok=9    changed=3    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
 2026-12-25 17:40:34,887 p=17410 u=itadmin n=ansible INFO| vmwebapppr01               : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:44:35,693 p=17763 u=itadmin n=ansible INFO| PLAY [Linux pre-patching checks] ***********************************************
+2026-12-25 17:44:35,699 p=17763 u=itadmin n=ansible INFO| TASK [Gathering Facts] *********************************************************
+2026-12-25 17:44:37,092 p=17763 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:44:37,579 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:44:38,080 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:44:38,084 p=17763 u=itadmin n=ansible INFO| TASK [Create prepatch report directory on Ansible control node] ****************
+2026-12-25 17:44:38,432 p=17763 u=itadmin n=ansible INFO| ok: [phpipam -> localhost]
+2026-12-25 17:44:38,436 p=17763 u=itadmin n=ansible INFO| TASK [Calculate free space on root filesystem] *********************************
+2026-12-25 17:44:38,474 p=17763 u=itadmin n=ansible WARNING| [WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+
+2026-12-25 17:44:38,474 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:26:23
+
+24     - name: Calculate free space on root filesystem
+25       ansible.builtin.set_fact:
+26         root_free_mb: >-
+                         ^ column 23
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:38,475 p=17763 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:44:38,482 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:44:38,494 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:44:38,498 p=17763 u=itadmin n=ansible INFO| TASK [Update Ubuntu package cache (metadata only)] *****************************
+2026-12-25 17:44:39,384 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:42:13
+
+40         update_cache: true
+41         cache_valid_time: 3600
+42       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:39,385 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:44:39,406 p=17763 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:44:39,892 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:44:39,897 p=17763 u=itadmin n=ansible INFO| TASK [Count available Ubuntu package updates] **********************************
+2026-12-25 17:44:40,675 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:49:13
+
+47       register: ubuntu_updates
+48       changed_when: false
+49       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:40,675 p=17763 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:44:40,676 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:44:40,884 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:44:40,889 p=17763 u=itadmin n=ansible INFO| TASK [Check available RHEL package updates] ************************************
+2026-12-25 17:44:40,914 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:58:13
+
+56       changed_when: false
+57       failed_when: rhel_updates.rc not in [0, 100]
+58       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:40,914 p=17763 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:44:40,915 p=17763 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:44:40,919 p=17763 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:44:40,923 p=17763 u=itadmin n=ansible INFO| TASK [Set Ubuntu pending update count] *****************************************
+2026-12-25 17:44:40,954 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:63:13
+
+61       ansible.builtin.set_fact:
+62         pending_updates: "{{ ubuntu_updates.stdout | int }}"
+63       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:40,954 p=17763 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:44:40,965 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:44:40,970 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:44:40,974 p=17763 u=itadmin n=ansible INFO| TASK [Set RHEL pending update count] *******************************************
+2026-12-25 17:44:40,994 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:75:13
+
+73             | length
+74           }}
+75       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:40,994 p=17763 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:44:40,995 p=17763 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:44:40,999 p=17763 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:44:41,003 p=17763 u=itadmin n=ansible INFO| TASK [Build prepatch report] ***************************************************
+2026-12-25 17:44:41,074 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:82:23
+
+80           run_id: "{{ run_id }}"
+81           hostname: "{{ inventory_hostname }}"
+82           ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
+                         ^ column 23
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:41,074 p=17763 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:44:41,084 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:44:41,099 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:44:41,104 p=17763 u=itadmin n=ansible INFO| TASK [Save prepatch report on Ansible control node] ****************************
+2026-12-25 17:44:41,960 p=17763 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:93:18
+
+91     - name: Save prepatch report on Ansible control node
+92       ansible.builtin.copy:
+93         content: "{{ prepatch_report | to_nice_json }}"
+                    ^ column 18
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:44:41,960 p=17763 u=itadmin n=ansible INFO| changed: [esrjenkins -> localhost]
+2026-12-25 17:44:42,031 p=17763 u=itadmin n=ansible INFO| changed: [phpipam -> localhost]
+2026-12-25 17:44:42,059 p=17763 u=itadmin n=ansible INFO| changed: [vmwebapppr01 -> localhost]
+2026-12-25 17:44:42,063 p=17763 u=itadmin n=ansible INFO| TASK [Validate root filesystem capacity] ***************************************
+2026-12-25 17:44:42,091 p=17763 u=itadmin n=ansible INFO| ok: [phpipam] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 17:44:42,107 p=17763 u=itadmin n=ansible INFO| ok: [vmwebapppr01] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 17:44:42,111 p=17763 u=itadmin n=ansible INFO| ok: [esrjenkins] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 17:44:42,112 p=17763 u=itadmin n=ansible INFO| PLAY RECAP *********************************************************************
+2026-12-25 17:44:42,112 p=17763 u=itadmin n=ansible INFO| esrjenkins                 : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:44:42,112 p=17763 u=itadmin n=ansible INFO| phpipam                    : ok=9    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:44:42,112 p=17763 u=itadmin n=ansible INFO| vmwebapppr01               : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:45:46,190 p=18083 u=itadmin n=ansible INFO| PLAY [Linux pre-patching checks] ***********************************************
+2026-12-25 17:45:46,196 p=18083 u=itadmin n=ansible INFO| TASK [Gathering Facts] *********************************************************
+2026-12-25 17:45:47,647 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:47,655 p=18083 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:47,805 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:47,809 p=18083 u=itadmin n=ansible INFO| TASK [Create prepatch report directory on Ansible control node] ****************
+2026-12-25 17:45:48,162 p=18083 u=itadmin n=ansible INFO| ok: [phpipam -> localhost]
+2026-12-25 17:45:48,166 p=18083 u=itadmin n=ansible INFO| TASK [Calculate free space on root filesystem] *********************************
+2026-12-25 17:45:48,199 p=18083 u=itadmin n=ansible WARNING| [WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+
+2026-12-25 17:45:48,200 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:26:23
+
+24     - name: Calculate free space on root filesystem
+25       ansible.builtin.set_fact:
+26         root_free_mb: >-
+                         ^ column 23
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:48,200 p=18083 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:48,218 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:48,219 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:48,223 p=18083 u=itadmin n=ansible INFO| TASK [Update Ubuntu package cache (metadata only)] *****************************
+2026-12-25 17:45:49,121 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:42:13
+
+40         update_cache: true
+41         cache_valid_time: 3600
+42       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:49,121 p=18083 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:49,141 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:49,169 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:49,173 p=18083 u=itadmin n=ansible INFO| TASK [Count available Ubuntu package updates] **********************************
+2026-12-25 17:45:49,961 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:49:13
+
+47       register: ubuntu_updates
+48       changed_when: false
+49       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:49,961 p=18083 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:49,967 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:49,977 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:49,982 p=18083 u=itadmin n=ansible INFO| TASK [Check available RHEL package updates] ************************************
+2026-12-25 17:45:50,000 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:58:13
+
+56       changed_when: false
+57       failed_when: rhel_updates.rc not in [0, 100]
+58       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:50,000 p=18083 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:50,014 p=18083 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:50,018 p=18083 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:50,022 p=18083 u=itadmin n=ansible INFO| TASK [Set Ubuntu pending update count] *****************************************
+2026-12-25 17:45:50,054 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:63:13
+
+61       ansible.builtin.set_fact:
+62         pending_updates: "{{ ubuntu_updates.stdout | int }}"
+63       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:50,054 p=18083 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:50,070 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:50,072 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:50,076 p=18083 u=itadmin n=ansible INFO| TASK [Set RHEL pending update count] *******************************************
+2026-12-25 17:45:50,087 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:75:13
+
+73             | length
+74           }}
+75       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:50,087 p=18083 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:50,096 p=18083 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:50,102 p=18083 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:50,105 p=18083 u=itadmin n=ansible INFO| TASK [Build prepatch report] ***************************************************
+2026-12-25 17:45:50,179 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:82:23
+
+80           run_id: "{{ run_id }}"
+81           hostname: "{{ inventory_hostname }}"
+82           ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
+                         ^ column 23
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:50,179 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:50,196 p=18083 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:50,202 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:50,206 p=18083 u=itadmin n=ansible INFO| TASK [Save prepatch report on Ansible control node] ****************************
+2026-12-25 17:45:51,088 p=18083 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/prepatch.yml:93:18
+
+91     - name: Save prepatch report on Ansible control node
+92       ansible.builtin.copy:
+93         content: "{{ prepatch_report | to_nice_json }}"
+                    ^ column 18
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:51,088 p=18083 u=itadmin n=ansible INFO| changed: [vmwebapppr01 -> localhost]
+2026-12-25 17:45:51,128 p=18083 u=itadmin n=ansible INFO| changed: [phpipam -> localhost]
+2026-12-25 17:45:51,178 p=18083 u=itadmin n=ansible INFO| changed: [esrjenkins -> localhost]
+2026-12-25 17:45:51,183 p=18083 u=itadmin n=ansible INFO| TASK [Validate root filesystem capacity] ***************************************
+2026-12-25 17:45:51,214 p=18083 u=itadmin n=ansible INFO| ok: [phpipam] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 17:45:51,227 p=18083 u=itadmin n=ansible INFO| ok: [vmwebapppr01] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 17:45:51,235 p=18083 u=itadmin n=ansible INFO| ok: [esrjenkins] => {
+    "changed": false,
+    "msg": "Root filesystem capacity validated."
+}
+2026-12-25 17:45:51,236 p=18083 u=itadmin n=ansible INFO| PLAY RECAP *********************************************************************
+2026-12-25 17:45:51,236 p=18083 u=itadmin n=ansible INFO| esrjenkins                 : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:45:51,236 p=18083 u=itadmin n=ansible INFO| phpipam                    : ok=9    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:45:51,236 p=18083 u=itadmin n=ansible INFO| vmwebapppr01               : ok=8    changed=1    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+2026-12-25 17:45:51,821 p=18348 u=itadmin n=ansible INFO| PLAY [Patch Linux servers] *****************************************************
+2026-12-25 17:45:51,827 p=18348 u=itadmin n=ansible INFO| TASK [Gathering Facts] *********************************************************
+2026-12-25 17:45:53,032 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:53,038 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:53,053 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:53,057 p=18348 u=itadmin n=ansible INFO| TASK [Create patch report directory on Ansible control node] *******************
+2026-12-25 17:45:53,403 p=18348 u=itadmin n=ansible INFO| ok: [phpipam -> localhost]
+2026-12-25 17:45:53,408 p=18348 u=itadmin n=ansible INFO| TASK [Record kernel before patching] *******************************************
+2026-12-25 17:45:53,434 p=18348 u=itadmin n=ansible WARNING| [WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+
+2026-12-25 17:45:53,434 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:25:24
+
+23     - name: Record kernel before patching
+24       ansible.builtin.set_fact:
+25         kernel_before: "{{ ansible_kernel }}"
+                          ^ column 24
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:53,434 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:53,436 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:53,442 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:53,458 p=18348 u=itadmin n=ansible INFO| TASK [Ensure reboot detection utility is installed on RHEL] ********************
+2026-12-25 17:45:53,477 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:31:13
+
+29         name: "{{ 'dnf-plugins-core' if (ansible_distribution_major_version | int) >= 8 else 'yum-utils' }}"
+30         state: present
+31       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:53,477 p=18348 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:53,477 p=18348 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:53,482 p=18348 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:53,486 p=18348 u=itadmin n=ansible INFO| TASK [Upgrade Ubuntu packages] *************************************************
+2026-12-25 17:45:55,897 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:39:13
+
+37         autoremove: false
+38       register: ubuntu_patch_result
+39       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:55,897 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:56,055 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:57,361 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:57,365 p=18348 u=itadmin n=ansible INFO| TASK [Upgrade RHEL 8 and newer packages] ***************************************
+2026-12-25 17:45:57,387 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:47:11
+
+45       register: rhel_patch_result
+46       when:
+47         - ansible_os_family == "RedHat"
+             ^ column 11
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:57,388 p=18348 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:57,388 p=18348 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:57,391 p=18348 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:57,395 p=18348 u=itadmin n=ansible INFO| TASK [Upgrade RHEL 7 packages] *************************************************
+2026-12-25 17:45:57,423 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:56:11
+
+54       register: rhel_patch_result
+55       when:
+56         - ansible_os_family == "RedHat"
+             ^ column 11
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:57,424 p=18348 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:57,434 p=18348 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:57,437 p=18348 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:57,441 p=18348 u=itadmin n=ansible INFO| TASK [Check Ubuntu reboot-required flag] ***************************************
+2026-12-25 17:45:57,894 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:63:13
+
+61         path: /var/run/reboot-required
+62       register: ubuntu_reboot_flag
+63       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:57,894 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:57,897 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:57,932 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:57,939 p=18348 u=itadmin n=ansible INFO| TASK [Check RHEL reboot requirement] *******************************************
+2026-12-25 17:45:57,955 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:70:13
+
+68       changed_when: false
+69       failed_when: rhel_reboot_check.rc not in [0, 1]
+70       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:57,955 p=18348 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:57,965 p=18348 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:57,970 p=18348 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:57,974 p=18348 u=itadmin n=ansible INFO| TASK [Set reboot requirement for Ubuntu] ***************************************
+2026-12-25 17:45:58,000 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:75:13
+
+73       ansible.builtin.set_fact:
+74         reboot_required: "{{ ubuntu_reboot_flag.stat.exists | default(false) }}"
+75       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:58,000 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:58,001 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:58,011 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:58,015 p=18348 u=itadmin n=ansible INFO| TASK [Set reboot requirement for RHEL] *****************************************
+2026-12-25 17:45:58,026 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:80:13
+
+78       ansible.builtin.set_fact:
+79         reboot_required: "{{ rhel_reboot_check.rc == 1 }}"
+80       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:58,026 p=18348 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:58,035 p=18348 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:58,039 p=18348 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:58,043 p=18348 u=itadmin n=ansible INFO| TASK [Reboot server when required] *********************************************
+2026-12-25 17:45:58,062 p=18348 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:45:58,063 p=18348 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:45:58,067 p=18348 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:45:58,071 p=18348 u=itadmin n=ansible INFO| TASK [Refresh facts after patching/reboot] *************************************
+2026-12-25 17:45:59,195 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:59,198 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:59,408 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:59,411 p=18348 u=itadmin n=ansible INFO| TASK [Build patch report] ******************************************************
+2026-12-25 17:45:59,440 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:97:25
+
+95           run_id: "{{ run_id }}"
+96           hostname: "{{ inventory_hostname }}"
+97           distribution: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
+                           ^ column 25
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:59,440 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:98:26
+
+96           hostname: "{{ inventory_hostname }}"
+97           distribution: "{{ ansible_distribution }} {{ ansible_distribution_version }}"
+98           kernel_before: "{{ kernel_before }}"
+                            ^ column 26
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:45:59,440 p=18348 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:45:59,448 p=18348 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:45:59,456 p=18348 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:45:59,460 p=18348 u=itadmin n=ansible INFO| TASK [Save patch report on Ansible control node] *******************************
+2026-12-25 17:46:00,310 p=18348 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/patch.yml:111:18
+
+109     - name: Save patch report on Ansible control node
+110       ansible.builtin.copy:
+111         content: "{{ patch_report | to_nice_json }}"
+                     ^ column 18
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:00,310 p=18348 u=itadmin n=ansible INFO| changed: [esrjenkins -> localhost]
+2026-12-25 17:46:00,333 p=18348 u=itadmin n=ansible INFO| changed: [vmwebapppr01 -> localhost]
+2026-12-25 17:46:00,345 p=18348 u=itadmin n=ansible INFO| changed: [phpipam -> localhost]
+2026-12-25 17:46:00,346 p=18348 u=itadmin n=ansible INFO| PLAY RECAP *********************************************************************
+2026-12-25 17:46:00,346 p=18348 u=itadmin n=ansible INFO| esrjenkins                 : ok=8    changed=1    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+2026-12-25 17:46:00,346 p=18348 u=itadmin n=ansible INFO| phpipam                    : ok=9    changed=1    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+2026-12-25 17:46:00,346 p=18348 u=itadmin n=ansible INFO| vmwebapppr01               : ok=8    changed=1    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+2026-12-25 17:46:00,948 p=18634 u=itadmin n=ansible INFO| PLAY [Linux post-patching validation] ******************************************
+2026-12-25 17:46:00,955 p=18634 u=itadmin n=ansible INFO| TASK [Gathering Facts] *********************************************************
+2026-12-25 17:46:02,169 p=18634 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:46:02,187 p=18634 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:46:02,190 p=18634 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:46:02,193 p=18634 u=itadmin n=ansible INFO| TASK [Create postpatch report directory on Ansible control node] ***************
+2026-12-25 17:46:02,531 p=18634 u=itadmin n=ansible INFO| ok: [phpipam -> localhost]
+2026-12-25 17:46:02,536 p=18634 u=itadmin n=ansible INFO| TASK [Calculate free space on root filesystem] *********************************
+2026-12-25 17:46:02,565 p=18634 u=itadmin n=ansible WARNING| [WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+
+2026-12-25 17:46:02,566 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:24:23
+
+22     - name: Calculate free space on root filesystem
+23       ansible.builtin.set_fact:
+24         root_free_mb: >-
+                         ^ column 23
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:02,566 p=18634 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:46:02,583 p=18634 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:46:02,589 p=18634 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:46:02,593 p=18634 u=itadmin n=ansible INFO| TASK [Check Ubuntu reboot-required flag] ***************************************
+2026-12-25 17:46:03,050 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:40:13
+
+38         path: /var/run/reboot-required
+39       register: ubuntu_reboot_flag
+40       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:03,050 p=18634 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:46:03,087 p=18634 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:46:03,098 p=18634 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:46:03,102 p=18634 u=itadmin n=ansible INFO| TASK [Check RHEL reboot requirement] *******************************************
+2026-12-25 17:46:03,122 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:47:13
+
+45       changed_when: false
+46       failed_when: false
+47       when: ansible_os_family == "RedHat"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:03,123 p=18634 u=itadmin n=ansible INFO| skipping: [phpipam]
+2026-12-25 17:46:03,123 p=18634 u=itadmin n=ansible INFO| skipping: [vmwebapppr01]
+2026-12-25 17:46:03,126 p=18634 u=itadmin n=ansible INFO| skipping: [esrjenkins]
+2026-12-25 17:46:03,130 p=18634 u=itadmin n=ansible INFO| TASK [Check failed systemd services] *******************************************
+2026-12-25 17:46:03,605 p=18634 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:46:03,608 p=18634 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:46:03,628 p=18634 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:46:03,632 p=18634 u=itadmin n=ansible INFO| TASK [Set postpatch validation facts] ******************************************
+2026-12-25 17:46:03,661 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:63:33
+
+61             else (rhel_reboot_check.rc == 1)
+62           }}
+63         reboot_check_available: >-
+                                   ^ column 33
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:03,662 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:57:26
+
+55     - name: Set postpatch validation facts
+56       ansible.builtin.set_fact:
+57         reboot_required: >-
+                            ^ column 26
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:03,662 p=18634 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:46:03,678 p=18634 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:46:03,685 p=18634 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:46:03,689 p=18634 u=itadmin n=ansible INFO| TASK [Build postpatch report] **************************************************
+2026-12-25 17:46:03,734 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:76:23
+
+74           run_id: "{{ run_id }}"
+75           hostname: "{{ inventory_hostname }}"
+76           ip_address: "{{ ansible_default_ipv4.address | default('unknown') }}"
+                         ^ column 23
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:03,734 p=18634 u=itadmin n=ansible INFO| ok: [vmwebapppr01]
+2026-12-25 17:46:03,740 p=18634 u=itadmin n=ansible INFO| ok: [phpipam]
+2026-12-25 17:46:03,768 p=18634 u=itadmin n=ansible INFO| ok: [esrjenkins]
+2026-12-25 17:46:03,773 p=18634 u=itadmin n=ansible INFO| TASK [Save postpatch report on Ansible control node] ***************************
+2026-12-25 17:46:04,552 p=18634 u=itadmin n=ansible INFO| [DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:88:18
+
+86     - name: Save postpatch report on Ansible control node
+87       ansible.builtin.copy:
+88         content: "{{ postpatch_report | to_nice_json }}"
+                    ^ column 18
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+
+2026-12-25 17:46:04,552 p=18634 u=itadmin n=ansible INFO| changed: [vmwebapppr01 -> localhost]
+2026-12-25 17:46:04,677 p=18634 u=itadmin n=ansible INFO| changed: [esrjenkins -> localhost]
+2026-12-25 17:46:04,682 p=18634 u=itadmin n=ansible INFO| changed: [phpipam -> localhost]
+2026-12-25 17:46:04,687 p=18634 u=itadmin n=ansible INFO| TASK [Validate postpatch state] ************************************************
+2026-12-25 17:46:04,725 p=18634 u=itadmin n=ansible ERROR| [ERROR]: Task failed: Error while evaluating conditional: 'fail_on_failed_services' is undefined
+
+Task failed.
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:94:7
+
+92
+93     # Validation is deliberately after report creation.
+94     - name: Validate postpatch state
+         ^ column 7
+
+<<< caused by >>>
+
+Error while evaluating conditional: 'fail_on_failed_services' is undefined
+Origin: /data/linux-patching-action-runner/playbooks/postpatch.yml:100:13
+
+ 98           - not (reboot_required | bool)
+ 99           - reboot_check_available | bool
+100           - (not (fail_on_failed_services | bool)) or (failed_services | length == 0)
+                ^ column 13
+
+
+2026-12-25 17:46:04,725 p=18634 u=itadmin n=ansible INFO| fatal: [phpipam]: FAILED! => {"changed": false, "msg": "Task failed: Error while evaluating conditional: 'fail_on_failed_services' is undefined"}
+2026-12-25 17:46:04,741 p=18634 u=itadmin n=ansible INFO| fatal: [vmwebapppr01]: FAILED! => {"changed": false, "msg": "Task failed: Error while evaluating conditional: 'fail_on_failed_services' is undefined"}
+2026-12-25 17:46:04,743 p=18634 u=itadmin n=ansible INFO| fatal: [esrjenkins]: FAILED! => {"changed": false, "msg": "Task failed: Error while evaluating conditional: 'fail_on_failed_services' is undefined"}
+2026-12-25 17:46:04,744 p=18634 u=itadmin n=ansible INFO| PLAY RECAP *********************************************************************
+2026-12-25 17:46:04,744 p=18634 u=itadmin n=ansible INFO| esrjenkins                 : ok=7    changed=1    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2026-12-25 17:46:04,744 p=18634 u=itadmin n=ansible INFO| phpipam                    : ok=8    changed=1    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
+2026-12-25 17:46:04,744 p=18634 u=itadmin n=ansible INFO| vmwebapppr01               : ok=7    changed=1    unreachable=0    failed=1    skipped=1    rescued=0    ignored=0   
